@@ -174,21 +174,24 @@ def _load_yolo_model():
     from app.core.config import settings
 
     models_dir = Path(__file__).resolve().parent.parent.parent / "models"
+    archive_models_dir = models_dir.parent.parent.parent / "Food Craft utils" / "models"
 
-    food_ingredients_path = models_dir / "yolov8_food_ingredients.pt"
-    custom_path = Path(settings.YOLO_CUSTOM_WEIGHTS)
-    foodseg_path = models_dir / "yolov8_foodseg103.pt"
+    search_candidates = [
+        ("YOLOv8 Food Ingredients model", models_dir / "yolov8_food_ingredients.pt"),
+        ("YOLOv8 Food Ingredients model (Food Craft utils)", archive_models_dir / "yolov8_food_ingredients.pt"),
+        ("custom YOLOv8 model", Path(settings.YOLO_CUSTOM_WEIGHTS)),
+        ("FoodSeg103 YOLOv8 model", models_dir / "yolov8_foodseg103.pt"),
+        ("FoodSeg103 YOLOv8 model (Food Craft utils)", archive_models_dir / "yolov8_foodseg103.pt"),
+        ("YOLOv8n fallback (Food Craft utils)", archive_models_dir / "yolov8n.pt"),
+    ]
+    chosen_weights = None
+    for label, candidate in search_candidates:
+        if candidate.exists():
+            chosen_weights = str(candidate)
+            logger.info("Using %s: %s", label, chosen_weights)
+            break
 
-    if food_ingredients_path.exists():
-        chosen_weights = str(food_ingredients_path)
-        logger.info("Using YOLOv8 Food Ingredients model: %s", chosen_weights)
-    elif custom_path.exists():
-        chosen_weights = str(custom_path)
-        logger.info("Using custom YOLOv8 model: %s", chosen_weights)
-    elif foodseg_path.exists():
-        chosen_weights = str(foodseg_path)
-        logger.info("Using FoodSeg103 YOLOv8 model: %s", chosen_weights)
-    else:
+    if not chosen_weights:
         chosen_weights = settings.YOLO_FALLBACK_WEIGHTS
         logger.warning("Falling back to standard YOLO weights: %s", chosen_weights)
 
