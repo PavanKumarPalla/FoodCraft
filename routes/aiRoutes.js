@@ -7,6 +7,24 @@ import { detectIngredients as detectWithNodeOnnx } from '../utils/yoloDetector.j
 
 const router = express.Router();
 
+const DEFAULT_HF_VISION_MODEL_ID = 'pavankumarpalla/FoodCraft-Llama-3.2-11B-Vision';
+const DEFAULT_HF_VISION_INFERENCE_URL = 'https://pavankumarpalla-foodcraft-vision-api.hf.space';
+
+function resolveFastApiUrl() {
+  return process.env.AI_SERVICE_URL || (process.env.NODE_ENV !== 'production' && !process.env.RENDER ? 'http://localhost:8000' : null);
+}
+
+function resolveHfVisionConfig() {
+  const rawUrl = (process.env.HF_VISION_INFERENCE_URL || DEFAULT_HF_VISION_INFERENCE_URL).trim();
+  const disabled = ['none', 'off', 'false', 'disabled'].includes(rawUrl.toLowerCase());
+  return {
+    hfToken: process.env.HF_TOKEN?.trim() || '',
+    endpointUrl: disabled ? '' : rawUrl,
+    hfModelId: (process.env.HF_VISION_MODEL_ID || DEFAULT_HF_VISION_MODEL_ID).trim(),
+    useRouter: String(process.env.HF_VISION_USE_ROUTER || '').toLowerCase() === 'true',
+  };
+}
+
 const HF_VISION_COLORS = [
   '#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6',
   '#06b6d4', '#ec4899', '#14b8a6', '#f97316', '#84cc16',
@@ -14,23 +32,34 @@ const HF_VISION_COLORS = [
 ];
 
 async function callGradioSpaceVision(cleanUrl, base64Image, headers) {
+  const reqHeaders = { ...headers };
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const submit = await fetch(`${cleanUrl}/gradio_api/call/detect_b64`, {
         method: 'POST',
-        headers,
+        headers: reqHeaders,
         body: JSON.stringify({ data: [base64Image] }),
-        signal: AbortSignal.timeout(30000),
+        signal: AbortSignal.timeout(45000),
       });
-      if (!submit.ok) return null;
+      if (!submit.ok) {
+        console.warn(`Gradio Space submit HTTP ${submit.status} (attempt ${attempt + 1})`);
+        if ((submit.status === 401 || submit.status === 403) && reqHeaders.Authorization && attempt === 0) {
+          delete reqHeaders.Authorization;
+          continue;
+        }
+        return null;
+      }
       const { event_id: eventId } = await submit.json();
       if (!eventId) return null;
 
       const stream = await fetch(`${cleanUrl}/gradio_api/call/detect_b64/${eventId}`, {
-        headers,
+        headers: reqHeaders,
         signal: AbortSignal.timeout(90000),
       });
-      if (!stream.ok || !stream.body) return null;
+      if (!stream.ok || !stream.body) {
+        console.warn(`Gradio Space stream HTTP ${stream.status} (attempt ${attempt + 1})`);
+        return null;
+      }
 
       const reader = stream.body.getReader();
       const decoder = new TextDecoder();
@@ -72,14 +101,10 @@ async function callGradioSpaceVision(cleanUrl, base64Image, headers) {
 
 /**
  * Call hosted fine-tuned Hugging Face Llama-3.2-Vision model (`pavankumarpalla/FoodCraft-Llama-3.2-11B-Vision`)
- * via HF_VISION_INFERENCE_URL (HF Space / Inference Endpoint / inference_server.py)
- * or Hugging Face Router when HF_VISION_USE_ROUTER=true.
+ * via HF_VISION_INFERENCE_URL (defaults to public HF Space) or Hugging Face Router.
  */
 async function detectWithHuggingFaceVision(base64Image) {
-  const hfToken = process.env.HF_TOKEN;
-  const endpointUrl = process.env.HF_VISION_INFERENCE_URL;
-  const hfModelId = process.env.HF_VISION_MODEL_ID || 'pavankumarpalla/FoodCraft-Llama-3.2-11B-Vision';
-  const useRouter = String(process.env.HF_VISION_USE_ROUTER || '').toLowerCase() === 'true';
+  const { hfToken, endpointUrl, hfModelId, useRouter } = resolveHfVisionConfig();
 
   if (!endpointUrl && !(useRouter && hfToken)) {
     return null;
@@ -398,7 +423,7 @@ function runPythonYoloCLI(image, confidence = 0.20) {
 
 // ── GET /api/recipes/health ───────────────────────────────────
 router.get('/recipes/health', async (req, res) => {
-  const aiServiceUrl = process.env.AI_SERVICE_URL || (process.env.NODE_ENV !== 'production' ? 'http://localhost:8000' : null);
+  const aiServiceUrl = resolveFastApiUrl();
   let fastApiStatus = 'offline';
 
   if (aiServiceUrl) {
@@ -413,9 +438,9 @@ router.get('/recipes/health', async (req, res) => {
   }
 
   const geminiAvailable = !!process.env.GEMINI_API_KEY;
-  const hfVisionModel = process.env.HF_VISION_MODEL_ID || 'pavankumarpalla/FoodCraft-Llama-3.2-11B-Vision';
-  const hfEndpointConfigured = !!process.env.HF_VISION_INFERENCE_URL;
-  const hfRouterEnabled = String(process.env.HF_VISION_USE_ROUTER || '').toLowerCase() === 'true' && !!process.env.HF_TOKEN;
+  const { hfToken, endpointUrl, hfModelId, useRouter } = resolveHfVisionConfig();
+  const hfEndpointConfigured = !!endpointUrl;
+  const hfRouterEnabled = useRouter && !!hfToken;
 
   res.json({
     status: 'online',
@@ -423,8 +448,8 @@ router.get('/recipes/health', async (req, res) => {
     fastapi_backend: fastApiStatus,
     gemini_vision: geminiAvailable ? 'available' : 'no_api_key',
     hf_vision: {
-      model: hfVisionModel,
-      endpoint: hfEndpointConfigured ? process.env.HF_VISION_INFERENCE_URL : null,
+      model: hfModelId,
+      endpoint: hfEndpointConfigured ? endpointUrl : null,
       status: hfEndpointConfigured ? 'endpoint_configured' : (hfRouterEnabled ? 'router_enabled' : 'standby'),
     },
     timestamp: new Date().toISOString()
@@ -457,7 +482,7 @@ router.post('/detect-ingredients', async (req, res) => {
   }
 
   // 1. Forward to FastAPI YOLOv8 + CLIP daemon if running locally
-  const aiServiceUrl = process.env.AI_SERVICE_URL || (process.env.NODE_ENV !== 'production' ? 'http://localhost:8000' : null);
+  const aiServiceUrl = resolveFastApiUrl();
 
   if (aiServiceUrl) {
     try {
@@ -547,7 +572,7 @@ router.post('/recommend-recipes', async (req, res) => {
   const { ingredients = [], top_k = 20 } = req.body;
 
   // Forward to FastAPI SBERT + FAISS backend if reachable
-  const aiServiceUrl = process.env.AI_SERVICE_URL || (process.env.NODE_ENV !== 'production' ? 'http://localhost:8000' : null);
+  const aiServiceUrl = resolveFastApiUrl();
 
   if (aiServiceUrl) {
     try {

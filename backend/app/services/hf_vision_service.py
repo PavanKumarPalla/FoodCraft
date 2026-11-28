@@ -87,48 +87,55 @@ def _format_detection_response(names: list[str], model_label: str) -> dict:
 
 def _call_gradio_space(base_url: str, image_base64: str, headers: dict) -> dict | None:
     """Invoke a Hugging Face Gradio 5 ZeroGPU Space via /gradio_api/call/detect_b64."""
-    try:
-        submit = requests.post(
-            f"{base_url}/gradio_api/call/detect_b64",
-            headers=headers,
-            json={"data": [image_base64]},
-            timeout=30,
-        )
-        if not submit.ok:
-            return None
-        event_id = submit.json().get("event_id")
-        if not event_id:
-            return None
-
-        stream = requests.get(
-            f"{base_url}/gradio_api/call/detect_b64/{event_id}",
-            headers=headers,
-            stream=True,
-            timeout=90,
-        )
-        if not stream.ok:
-            return None
-
-        current_event = None
+    req_headers = dict(headers)
+    for attempt in range(2):
         try:
-            for line in stream.iter_lines(decode_unicode=True):
-                if not line:
+            submit = requests.post(
+                f"{base_url}/gradio_api/call/detect_b64",
+                headers=req_headers,
+                json={"data": [image_base64]},
+                timeout=45,
+            )
+            if not submit.ok:
+                logger.warning("Gradio Space submit HTTP %s (attempt %d)", submit.status_code, attempt + 1)
+                if submit.status_code in (401, 403) and "Authorization" in req_headers and attempt == 0:
+                    req_headers.pop("Authorization", None)
                     continue
-                if line.startswith("event:"):
-                    current_event = line.split(":", 1)[1].strip()
-                    if current_event == "error":
+                return None
+            event_id = submit.json().get("event_id")
+            if not event_id:
+                return None
+
+            stream = requests.get(
+                f"{base_url}/gradio_api/call/detect_b64/{event_id}",
+                headers=req_headers,
+                stream=True,
+                timeout=90,
+            )
+            if not stream.ok:
+                logger.warning("Gradio Space stream HTTP %s (attempt %d)", stream.status_code, attempt + 1)
+                return None
+
+            current_event = None
+            try:
+                for line in stream.iter_lines(decode_unicode=True):
+                    if not line:
+                        continue
+                    if line.startswith("event:"):
+                        current_event = line.split(":", 1)[1].strip()
+                        if current_event == "error":
+                            break
+                    elif line.startswith("data:") and current_event == "complete":
+                        parsed_list = json.loads(line[5:].strip())
+                        if isinstance(parsed_list, list) and parsed_list and isinstance(parsed_list[0], dict):
+                            result = parsed_list[0]
+                            if result.get("success") and (result.get("is_food") is False or result.get("unique_ingredients")):
+                                return result
                         break
-                elif line.startswith("data:") and current_event == "complete":
-                    parsed_list = json.loads(line[5:].strip())
-                    if isinstance(parsed_list, list) and parsed_list and isinstance(parsed_list[0], dict):
-                        result = parsed_list[0]
-                        if result.get("success") and (result.get("is_food") is False or result.get("unique_ingredients")):
-                            return result
-                    break
-        finally:
-            stream.close()
-    except Exception as exc:
-        logger.warning("Gradio Space vision error: %s", exc)
+            finally:
+                stream.close()
+        except Exception as exc:
+            logger.warning("Gradio Space vision error (attempt %d): %s", attempt + 1, exc)
     return None
 
 

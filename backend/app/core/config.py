@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     # ── Fine-Tuned Llama-3.2-Vision (Hugging Face) ───────────
     HF_VISION_MODEL_ID: str = "pavankumarpalla/FoodCraft-Llama-3.2-11B-Vision"
     HF_VISION_LORA_ID: str = "pavankumarpalla/FoodCraft-Llama-3.2-11B-Vision-LoRA"
-    HF_VISION_INFERENCE_URL: str = ""
+    HF_VISION_INFERENCE_URL: str = "https://pavankumarpalla-foodcraft-vision-api.hf.space"
     HF_VISION_USE_ROUTER: bool = False
     HF_USE_VISION_LLM: bool = True
 
