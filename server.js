@@ -72,7 +72,7 @@ app.use((req, res) => {
 });
 
 function autoStartFastApiBackend() {
-  const isLocal = process.env.NODE_ENV !== 'production' || !process.env.RENDER;
+  const isLocal = process.env.NODE_ENV !== 'production' && !process.env.RENDER;
   if (!isLocal) return;
 
   fetch('http://localhost:8000/api/recipes/health', { signal: AbortSignal.timeout(1000) })
