@@ -129,14 +129,82 @@ export default function ScanIngredients() {
     return () => { isMounted = false; };
   }, [cachedModel]);
 
-  // Real Deep Learning AI inference call (FastAPI YOLOv8 + Client-Side TensorFlow.js)
+  const HF_SPACE_URL = 'https://pavankumarpalla-foodcraft-vision-api.hf.space';
+
+  // Direct browser call to Hugging Face ZeroGPU Space (uses user's own IP when Render's shared IP hits ZeroGPU quota)
+  const detectWithHfSpaceDirect = async (base64Image) => {
+    try {
+      const submit = await fetch(`${HF_SPACE_URL}/gradio_api/call/detect_b64`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: [base64Image] }),
+        signal: AbortSignal.timeout(45000),
+      });
+      if (!submit.ok) return null;
+      const { event_id: eventId } = await submit.json();
+      if (!eventId) return null;
+
+      const stream = await fetch(`${HF_SPACE_URL}/gradio_api/call/detect_b64/${eventId}`, {
+        signal: AbortSignal.timeout(90000),
+      });
+      if (!stream.ok || !stream.body) return null;
+
+      const reader = stream.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let currentEvent = null;
+
+      const handleLine = (line) => {
+        if (line.startsWith('event:')) {
+          currentEvent = line.slice(6).trim();
+          if (currentEvent === 'error') return 'error';
+        } else if (line.startsWith('data:') && currentEvent === 'complete') {
+          const parsed = JSON.parse(line.slice(5).trim());
+          const result = Array.isArray(parsed) ? parsed[0] : null;
+          if (result?.success && (result?.is_food === false || result?.unique_ingredients?.length > 0)) {
+            return result;
+          }
+        }
+        return null;
+      };
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() ?? '';
+        for (const line of lines) {
+          const out = handleLine(line);
+          if (out === 'error') {
+            await reader.cancel().catch(() => {});
+            return null;
+          }
+          if (out) {
+            await reader.cancel().catch(() => {});
+            return out;
+          }
+        }
+      }
+      if (buffer.trim()) {
+        const out = handleLine(buffer.trim());
+        if (out && out !== 'error') return out;
+      }
+      return null;
+    } catch (err) {
+      console.warn('Direct HF Space vision notice:', err.message);
+      return null;
+    }
+  };
+
+  // Real Deep Learning AI inference call (Llama-3.2-11B-Vision + YOLOv8 + Client-Side TensorFlow.js)
   const runYoloDetection = async (base64Image) => {
     setIsScanning(true);
     setBackendError(null);
     setStatusMessage('Analyzing photo with AI vision engine (first request may take up to 60s while server wakes up)...');
 
     try {
-      // 1. Check if backend (FastAPI YOLOv8 / Express AI proxy) is available
+      // 1. Check if backend (FastAPI / Express AI proxy) is available
       let backendData = null;
       try {
         const payload = { image: base64Image, confidence: 0.15 };
@@ -189,6 +257,19 @@ export default function ScanIngredients() {
         }
       } catch (err) {
         console.warn('Backend detection call notice:', err);
+      }
+
+      // If backend fell back to YOLOv8 ONNX (e.g., Render shared IP hit ZeroGPU quota),
+      // call the public Hugging Face Llama-3.2-11B-Vision Space directly from the browser.
+      const usedLlamaOnBackend =
+        backendData?.is_food === false ||
+        String(backendData?.model || '').toLowerCase().includes('llama');
+      if (!usedLlamaOnBackend) {
+        setStatusMessage('Analyzing photo with FoodCraft Llama-3.2-11B-Vision on Hugging Face...');
+        const directHfData = await detectWithHfSpaceDirect(base64Image);
+        if (directHfData && directHfData.success) {
+          backendData = directHfData;
+        }
       }
 
       if (backendData && backendData.is_food === false) {

@@ -65,6 +65,31 @@ async function callGradioSpaceVision(cleanUrl, base64Image, headers) {
       const decoder = new TextDecoder();
       let buffer = '';
       let currentEvent = null;
+      let sawErrorEvent = false;
+
+      const processLine = (line) => {
+        if (line.startsWith('event:')) {
+          currentEvent = line.slice(6).trim();
+          if (currentEvent === 'error') {
+            sawErrorEvent = true;
+          }
+        } else if (line.startsWith('data:')) {
+          const payloadStr = line.slice(5).trim();
+          if (sawErrorEvent || currentEvent === 'error') {
+            console.warn(`Gradio Space SSE error (attempt ${attempt + 1}):`, payloadStr.slice(0, 240));
+            return 'error';
+          }
+          if (currentEvent === 'complete') {
+            const parsed = JSON.parse(payloadStr);
+            const result = Array.isArray(parsed) ? parsed[0] : null;
+            if (result?.success && (result?.is_food === false || result?.unique_ingredients?.length > 0)) {
+              return result;
+            }
+          }
+        }
+        return null;
+      };
+
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
@@ -72,20 +97,21 @@ async function callGradioSpaceVision(cleanUrl, base64Image, headers) {
         const lines = buffer.split(/\r?\n/);
         buffer = lines.pop() ?? '';
         for (const line of lines) {
-          if (line.startsWith('event:')) {
-            currentEvent = line.slice(6).trim();
-            if (currentEvent === 'error') {
-              await reader.cancel().catch(() => {});
-              return null;
-            }
-          } else if (line.startsWith('data:') && currentEvent === 'complete') {
-            const parsed = JSON.parse(line.slice(5).trim());
-            const result = Array.isArray(parsed) ? parsed[0] : null;
-            if (result?.success && (result?.is_food === false || result?.unique_ingredients?.length > 0)) {
-              await reader.cancel().catch(() => {});
-              return result;
-            }
+          const outcome = processLine(line);
+          if (outcome === 'error') {
+            await reader.cancel().catch(() => {});
+            return null;
           }
+          if (outcome) {
+            await reader.cancel().catch(() => {});
+            return outcome;
+          }
+        }
+      }
+      if (buffer.trim()) {
+        const outcome = processLine(buffer.trim());
+        if (outcome && outcome !== 'error') {
+          return outcome;
         }
       }
       return null;
