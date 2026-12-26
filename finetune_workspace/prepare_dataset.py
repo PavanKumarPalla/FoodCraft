@@ -200,81 +200,123 @@ def stream_cloud_datasets(
     records: list[dict] = []
     cap = max_per_source if max_per_source > 0 else 4000
 
-    for key, repo_id, mode in stream_sources:
-        print(f"\nStreaming {repo_id} (up to {cap:,} samples) via HF_TOKEN ...", flush=True)
+    # Primary source: stream directly from our own published Hugging Face dataset (`pavankumarpalla/FoodCraft-Vision-Dataset`)
+    if not stages and cfg.hub_dataset_repo:
         try:
-            id2label = None
-            if mode == "foodseg":
-                id_path = hf_hub_download(repo_id, "id2label.json", repo_type="dataset", token=token)
-                id2label = {int(k): v.strip() for k, v in json.loads(Path(id_path).read_text()).items()}
-
+            print(f"\nStreaming primary FoodCraft dataset: {cfg.hub_dataset_repo} ...", flush=True)
+            own_ds = load_dataset(cfg.hub_dataset_repo, split="train", streaming=True, token=token)
             try:
-                ds = load_dataset(repo_id, split="train", streaming=True, token=token)
-            except ValueError:
-                from datasets import get_dataset_split_names
-
-                avail = get_dataset_split_names(repo_id, token=token)
-                chosen_split = avail[0] if avail else "train"
-                print(f"  [{key}] 'train' split missing; using '{chosen_split}' instead", flush=True)
-                ds = load_dataset(repo_id, split=chosen_split, streaming=True, token=token)
-            # Buffer shuffle window so streamed classes aren't biased toward first shard only
-            try:
-                ds = ds.shuffle(seed=cfg.seed, buffer_size=500)
+                own_ds = own_ds.shuffle(seed=cfg.seed, buffer_size=500)
             except Exception:
                 pass
-
-            label_feat = ds.features.get("label") if hasattr(ds, "features") else None
-            saved = 0
-            for idx, item in enumerate(ds):
-                if saved >= cap:
-                    break
-                img = item.get("image")
-                if img is None:
+            per_src_counts: dict[str, int] = {}
+            for idx, item in enumerate(own_ds):
+                src = str(item.get("source") or "foodcraft")
+                if per_src_counts.get(src, 0) >= cap:
                     continue
-
-                if mode == "foodseg":
-                    cls_ids = item.get("classes_on_image") or []
-                    labels = [
-                        clean_label(id2label[cid])
-                        for cid in cls_ids
-                        if id2label and cid in id2label and cid not in (0, 103)
-                    ]
-                    seen = set()
-                    labels = [x for x in labels if not (x in seen or seen.add(x))]
-                    if not labels:
-                        continue
-                    is_multi = True
-                else:
-                    raw_lbl = item.get("label")
-                    if raw_lbl is None:
-                        continue
-                    if isinstance(raw_lbl, int) and label_feat is not None and hasattr(label_feat, "int2str"):
-                        lbl_text = label_feat.int2str(raw_lbl)
-                    else:
-                        lbl_text = str(raw_lbl)
-                    labels = [clean_label(lbl_text)]
-                    is_multi = False
-
-                dest_img = img_root / key / f"{key}_{saved:05d}.jpg"
+                img = item.get("image")
+                labels = [str(x) for x in (item.get("labels") or []) if str(x).strip()]
+                if img is None or not labels:
+                    continue
+                dest_img = img_root / src / f"{src}_{per_src_counts.get(src, 0):05d}.jpg"
                 if not save_pil_rgb(img, dest_img, max_dim=560):
                     continue
-
+                mode = "produce" if src in ("vegfru", "food_and_vegetables", "food_ingredients") else ("foodseg" if src == "foodseg103" else "dish")
                 records.append({
-                    "id": f"{key}_{saved}",
-                    "source": key,
+                    "id": str(item.get("id") or f"{src}_{idx}"),
+                    "source": src,
                     "split": "train",
                     "labels": labels,
-                    "is_multi": is_multi,
+                    "is_multi": len(labels) > 1 or src == "foodseg103",
                     "mode": mode,
                     "image_path": str(dest_img).replace("\\", "/"),
+                    "prompt": str(item.get("prompt") or ""),
+                    "response": str(item.get("response") or ""),
                 })
-                saved += 1
-                if saved % 1000 == 0:
-                    print(f"  [{key}] saved {saved:,}/{cap:,} images ...", flush=True)
-
-            print(f"  [{key}] completed: {saved:,} images", flush=True)
+                per_src_counts[src] = per_src_counts.get(src, 0) + 1
+                if len(records) % 2000 == 0:
+                    print(f"  [{cfg.hub_dataset_repo}] saved {len(records):,} images ...", flush=True)
+            print(f"  [{cfg.hub_dataset_repo}] completed: {len(records):,} images", flush=True)
         except Exception as exc:
-            print(f"  WARNING: skipped/partial {repo_id}: {exc}", flush=True)
+            print(f"  NOTE: Could not stream {cfg.hub_dataset_repo} ({exc}); falling back to individual source repos.", flush=True)
+            records = []
+
+    if not records:
+        for key, repo_id, mode in stream_sources:
+            print(f"\nStreaming {repo_id} (up to {cap:,} samples) via HF_TOKEN ...", flush=True)
+            try:
+                id2label = None
+                if mode == "foodseg":
+                    id_path = hf_hub_download(repo_id, "id2label.json", repo_type="dataset", token=token)
+                    id2label = {int(k): v.strip() for k, v in json.loads(Path(id_path).read_text()).items()}
+
+                try:
+                    ds = load_dataset(repo_id, split="train", streaming=True, token=token)
+                except ValueError:
+                    from datasets import get_dataset_split_names
+
+                    avail = get_dataset_split_names(repo_id, token=token)
+                    chosen_split = avail[0] if avail else "train"
+                    print(f"  [{key}] 'train' split missing; using '{chosen_split}' instead", flush=True)
+                    ds = load_dataset(repo_id, split=chosen_split, streaming=True, token=token)
+                # Buffer shuffle window so streamed classes aren't biased toward first shard only
+                try:
+                    ds = ds.shuffle(seed=cfg.seed, buffer_size=500)
+                except Exception:
+                    pass
+
+                label_feat = ds.features.get("label") if hasattr(ds, "features") else None
+                saved = 0
+                for idx, item in enumerate(ds):
+                    if saved >= cap:
+                        break
+                    img = item.get("image")
+                    if img is None:
+                        continue
+
+                    if mode == "foodseg":
+                        cls_ids = item.get("classes_on_image") or []
+                        labels = [
+                            clean_label(id2label[cid])
+                            for cid in cls_ids
+                            if id2label and cid in id2label and cid not in (0, 103)
+                        ]
+                        seen = set()
+                        labels = [x for x in labels if not (x in seen or seen.add(x))]
+                        if not labels:
+                            continue
+                        is_multi = True
+                    else:
+                        raw_lbl = item.get("label")
+                        if raw_lbl is None:
+                            continue
+                        if isinstance(raw_lbl, int) and label_feat is not None and hasattr(label_feat, "int2str"):
+                            lbl_text = label_feat.int2str(raw_lbl)
+                        else:
+                            lbl_text = str(raw_lbl)
+                        labels = [clean_label(lbl_text)]
+                        is_multi = False
+
+                    dest_img = img_root / key / f"{key}_{saved:05d}.jpg"
+                    if not save_pil_rgb(img, dest_img, max_dim=560):
+                        continue
+
+                    records.append({
+                        "id": f"{key}_{saved}",
+                        "source": key,
+                        "split": "train",
+                        "labels": labels,
+                        "is_multi": is_multi,
+                        "mode": mode,
+                        "image_path": str(dest_img).replace("\\", "/"),
+                    })
+                    saved += 1
+                    if saved % 1000 == 0:
+                        print(f"  [{key}] saved {saved:,}/{cap:,} images ...", flush=True)
+
+                print(f"  [{key}] completed: {saved:,} images", flush=True)
+            except Exception as exc:
+                print(f"  WARNING: skipped/partial {repo_id}: {exc}", flush=True)
 
     if not records:
         raise RuntimeError("No training images were streamed from Hugging Face.")
@@ -286,7 +328,10 @@ def stream_cloud_datasets(
         for idx, rec in enumerate(records):
             labels = rec["labels"]
             mode = rec["mode"]
-            if idx % 3 == 0:
+            if rec.get("prompt") and rec.get("response"):
+                prompt = rec["prompt"]
+                answer = rec["response"]
+            elif idx % 3 == 0:
                 prompt = (
                     "Analyze this food image for Food Craft and reply ONLY with JSON in this format: "
                     '{"ingredients": ["Item1", "Item2"], "dish": "DishNameOrNone"}.'
