@@ -13,6 +13,7 @@ import {
   SOUTH_INDIAN_RECIPES,
   getDynamicWeekDates 
 } from '../data/mealPlanData';
+import { calculateDishNutrition } from '../utils/nutritionCalculator';
 import { useFoodCraft } from '../context/FoodCraftContext';
 import './MealPlanner.css';
 
@@ -237,7 +238,7 @@ export default function MealPlanner() {
     return fallbackDiet || 'veg';
   };
 
-  // Helper to get active meal object accounting for user's chosen option
+  // Helper to get active meal object accounting for user's chosen option + real calculated kcal/macros
   const getMealData = (dayIndex, slot) => {
     const day = activePlanList[dayIndex] || activePlanList[0];
     const baseMeal = day?.meals?.[slot];
@@ -245,17 +246,23 @@ export default function MealPlanner() {
 
     const optKey = `${cuisineRegion}_${day.day}_${slot}`;
     const selectedOpt = selectedMealOption[optKey];
+    const activeTitle = selectedOpt || baseMeal.title;
+    const nutrition = calculateDishNutrition(activeTitle, baseMeal);
 
-    if (selectedOpt) {
-      return {
-        ...baseMeal,
-        title: selectedOpt,
-        image: resolveDishImage(selectedOpt, baseMeal.image),
-        recipeId: resolveRecipeId(selectedOpt, baseMeal.recipeId),
-        dietType: resolveDietType(selectedOpt, baseMeal.dietType)
-      };
-    }
-    return baseMeal;
+    return {
+      ...baseMeal,
+      title: activeTitle,
+      image: selectedOpt ? resolveDishImage(selectedOpt, baseMeal.image) : baseMeal.image,
+      recipeId: selectedOpt ? resolveRecipeId(selectedOpt, baseMeal.recipeId) : baseMeal.recipeId,
+      dietType: selectedOpt ? resolveDietType(selectedOpt, baseMeal.dietType) : baseMeal.dietType,
+      calories: nutrition.calories,
+      protein: nutrition.protein,
+      carbs: nutrition.carbs,
+      fat: nutrition.fat,
+      time: nutrition.time,
+      formula: nutrition.formula,
+      nutritionComponents: nutrition.components
+    };
   };
 
   const handleSelectOption = (dayIndex, slot, optTitle, e) => {
@@ -318,7 +325,14 @@ export default function MealPlanner() {
       recipeDetails = {
         ...recipeDetails,
         title: meal.title,
-        image: meal.image || recipeDetails.image
+        image: meal.image || recipeDetails.image,
+        calories: meal.calories ?? recipeDetails.calories,
+        protein: meal.protein ?? recipeDetails.protein,
+        carbs: meal.carbs ?? recipeDetails.carbs,
+        fat: meal.fat ?? recipeDetails.fat,
+        time: meal.time ?? recipeDetails.time,
+        formula: meal.formula,
+        nutritionComponents: meal.nutritionComponents
       };
     } else {
       recipeDetails = {
@@ -333,6 +347,8 @@ export default function MealPlanner() {
         protein: meal.protein || "14g",
         carbs: meal.carbs || "68g",
         fat: meal.fat || "12g",
+        formula: meal.formula,
+        nutritionComponents: meal.nutritionComponents,
         datasetStatus: "Authentic Regional Culinary Guide",
         ingredients: [
           { name: "Main Grains / Rice / Wheat / Flour", amount: "1.5 cups" },
@@ -356,8 +372,59 @@ export default function MealPlanner() {
 
   const displayName = currentUser?.name || userProfile?.name || 'User';
 
+  const renderWeeklyDayCard = (dayItem, dIdx) => {
+    const dateObj = weekDates[dIdx] || { date: '' };
+    const slotMeals = ['breakfast', 'lunch', 'dinner'].map(slot => ({
+      slot,
+      meal: getMealData(dIdx, slot)
+    }));
+    const dayKcal = slotMeals.reduce((acc, item) => acc + (item.meal?.calories || 0), 0);
+
+    return (
+      <div
+        key={dayItem.day}
+        className={`weekly-day-card liquid-glass-card ${selectedDayIndex === dIdx ? 'active-day-col' : ''}`}
+        onClick={() => { setSelectedDayIndex(dIdx); setViewMode('daily'); }}
+      >
+        <div className="weekly-card-header">
+          <div className="weekly-header-left">
+            <h3>{dayItem.day}</h3>
+            <span className="weekly-date-badge">{dateObj.date}</span>
+          </div>
+          <div className="weekly-header-right">
+            <span className="weekly-day-total-kcal">{dayKcal} kcal</span>
+            <span className="view-day-link">Open &rarr;</span>
+          </div>
+        </div>
+
+        <div className="weekly-day-slots">
+          {slotMeals.map(({ slot, meal: m }) => (
+            <div key={slot} className="weekly-slot-mini">
+              <span className="slot-mini-label">{slot === 'breakfast' ? 'Morning' : slot === 'lunch' ? 'Afternoon' : 'Night'}</span>
+              {m ? (
+                <div className="slot-mini-info">
+                  <span className="slot-mini-title" title={m.title}>{m.title}</span>
+                  <span className="slot-mini-cal">{m.calories} kcal</span>
+                </div>
+              ) : (
+                <span className="slot-mini-empty">Empty</span>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="referral-page-layout planner-referral-container">
+    <div className="referral-page-layout planner-referral-container liquid-glass-theme">
+      {/* Ambient Liquid Glass Depth Orbs */}
+      <div className="liquid-glass-ambient" aria-hidden="true">
+        <span className="liquid-orb liquid-orb-1" />
+        <span className="liquid-orb liquid-orb-2" />
+        <span className="liquid-orb liquid-orb-3" />
+      </div>
+
       {/* Main Content Area */}
       <div className="referral-main-content">
         {/* Hero Banner for Daily Meal Planner */}
@@ -473,9 +540,10 @@ export default function MealPlanner() {
               </div>
 
               <div className="day-macros-right">
-                <div className="day-macro-stat">
+                <div className="day-macro-stat" title={`Calculated via Atwater formula: (${totalProtein}g×4) + (${totalCarbs}g×4) + (${totalFat}g×9)`}>
                   <span className="macro-stat-label">Daily Calories</span>
                   <span className="macro-stat-val text-flame">{totalCalories} kcal</span>
+                  <span className="macro-calc-formula">4P + 4C + 9F</span>
                 </div>
                 <div className="day-macro-stat">
                   <span className="macro-stat-label">Protein</span>
@@ -709,45 +777,14 @@ export default function MealPlanner() {
             </div>
           </div>
         ) : (
-          /* 7-Day Weekly Grid Overview */
+          /* 7-Day Weekly Grid Overview: Top 4 (Sun-Wed) + Bottom 3 (Thu-Sat) */
           <div className="weekly-grid-layout">
-            {activePlanList.map((dayItem, dIdx) => {
-              const dateObj = weekDates[dIdx] || { date: '' };
-              return (
-                <div 
-                  key={dayItem.day} 
-                  className={`weekly-day-card ${selectedDayIndex === dIdx ? 'active-day-col' : ''}`}
-                  onClick={() => { setSelectedDayIndex(dIdx); setViewMode('daily'); }}
-                >
-                  <div className="weekly-card-header">
-                    <div>
-                      <h3>{dayItem.day}</h3>
-                      <span className="weekly-date-badge">{dateObj.date}</span>
-                    </div>
-                    <span className="view-day-link">Open &rarr;</span>
-                  </div>
-
-                  <div className="weekly-day-slots">
-                    {['breakfast', 'lunch', 'dinner'].map(slot => {
-                      const m = getMealData(dIdx, slot);
-                      return (
-                        <div key={slot} className="weekly-slot-mini">
-                          <span className="slot-mini-label">{slot === 'breakfast' ? 'Morning' : slot === 'lunch' ? 'Afternoon' : 'Night'}</span>
-                          {m ? (
-                            <div className="slot-mini-info">
-                              <span className="slot-mini-title">{m.title}</span>
-                              <span className="slot-mini-cal">{m.calories} kcal</span>
-                            </div>
-                          ) : (
-                            <span className="slot-mini-empty">Empty</span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
+            <div className="weekly-grid-row weekly-grid-top">
+              {activePlanList.slice(0, 4).map((dayItem, idx) => renderWeeklyDayCard(dayItem, idx))}
+            </div>
+            <div className="weekly-grid-row weekly-grid-bottom">
+              {activePlanList.slice(4, 7).map((dayItem, idx) => renderWeeklyDayCard(dayItem, idx + 4))}
+            </div>
           </div>
         )}
 
@@ -791,9 +828,12 @@ export default function MealPlanner() {
 
               {/* Nutrition Highlights Bar */}
               <div className="prep-nutrition-bar">
-                <div className="prep-macro-item">
-                  <span className="p-macro-label">Energy</span>
+                <div className="prep-macro-item" title="Calculated using Atwater formula: Protein×4 + Carbs×4 + Fat×9">
+                  <span className="p-macro-label">Energy (Calculated)</span>
                   <span className="p-macro-val text-flame">{activePreparationRecipe.calories} kcal</span>
+                  {activePreparationRecipe.formula && (
+                    <span className="p-macro-formula">{activePreparationRecipe.formula}</span>
+                  )}
                 </div>
                 <div className="prep-macro-item">
                   <span className="p-macro-label">Protein</span>
@@ -808,6 +848,19 @@ export default function MealPlanner() {
                   <span className="p-macro-val">{activePreparationRecipe.fat}</span>
                 </div>
               </div>
+
+              {activePreparationRecipe.nutritionComponents?.length > 0 && (
+                <div className="prep-calc-breakdown">
+                  <span className="calc-breakdown-label">Calorie Calculation:</span>
+                  <div className="calc-breakdown-chips">
+                    {activePreparationRecipe.nutritionComponents.map((comp, idx) => (
+                      <span key={idx} className="calc-comp-chip">
+                        {comp.name}: <strong>{comp.kcal} kcal</strong> ({comp.protein}P / {comp.carbs}C / {comp.fat}F)
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Modal Body: Ingredients & Instructions */}
               <div className="prep-modal-body">
