@@ -1413,7 +1413,8 @@
   color: #334155;
 }
 
-.missing-items-tags {
+.missing-items-tags,
+.verified-regional-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
@@ -1426,5 +1427,15 @@
   font-size: 0.78rem;
   font-weight: 600;
   padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.verified-tag {
+  background: rgba(220, 252, 231, 0.85);
+  border: 1px solid rgba(134, 239, 172, 0.95);
+  color: #166534;
+  font-size: 0.77rem;
+  font-weight: 600;
+  padding: 0.26rem 0.68rem;
   border-radius: 999px;
 }

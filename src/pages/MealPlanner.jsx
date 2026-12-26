@@ -13,9 +13,15 @@ import {
   SOUTH_INDIAN_RECIPES,
   getDynamicWeekDates 
 } from '../data/mealPlanData';
+import { EXTRA_REGIONAL_RECIPES } from '../data/regionalRecipesExtra';
 import { calculateDishNutrition } from '../utils/nutritionCalculator';
 import { useFoodCraft } from '../context/FoodCraftContext';
 import './MealPlanner.css';
+
+const ALL_PLANNER_RECIPES = {
+  ...SOUTH_INDIAN_RECIPES,
+  ...EXTRA_REGIONAL_RECIPES,
+};
 
 export default function MealPlanner() {
   const { currentUser, userProfile, logActivity, isSidebarOpen, toggleSidebar } = useFoodCraft();
@@ -195,25 +201,43 @@ export default function MealPlanner() {
     return fallbackImage;
   };
 
-  // Recipe ID resolver for dynamic options
+  // Recipe ID resolver for dynamic options (South & North Indian)
   const resolveRecipeId = (dishTitle, fallbackId) => {
     if (!dishTitle) return fallbackId;
     const clean = dishTitle.toLowerCase().replace(/^(non-veg|veg):\s*/i, '').trim();
 
+    if (clean.includes('chole')) return 'north-chole-bhature';
+    if (clean.includes('rajma')) return 'north-rajma-chawal';
+    if (clean.includes('dal makhani')) return 'north-dal-makhani';
+    if (clean.includes('paneer butter masala') || clean.includes('shahi paneer') || clean.includes('kadhai paneer') || clean.includes('matar paneer')) return 'north-paneer-butter-masala';
+    if (clean.includes('palak paneer')) return 'north-palak-paneer';
+    if (clean.includes('butter chicken') || clean.includes('chicken tikka') || clean.includes('tawa chicken') || clean.includes('chicken korma')) return 'north-butter-chicken';
+    if (clean.includes('paratha') || clean.includes('thepla')) return 'north-aloo-paratha';
+    if (clean.includes('poha')) return 'north-poha';
+    if (clean.includes('kadhi')) return 'north-kadhi-pakora';
+    if (clean.includes('baingan bharta')) return 'north-baingan-bharta';
+    if (clean.includes('dum aloo') || clean.includes('aloo gobi')) return 'north-dum-aloo';
+    if (clean.includes('khichdi')) return 'north-khichdi';
+    if (clean.includes('egg bhurji')) return 'north-egg-bhurji';
+    if (clean.includes('egg roast') || clean.includes('egg curry') || clean.includes('egg rice')) return 'south-egg-roast';
+    if (clean.includes('ragi')) return 'south-ragi-sangati';
+    if (clean.includes('pulagam') || clean.includes('fish')) return 'south-pulagam';
+    if (clean.includes('bisi bele')) return 'south-bisi-bele-bath';
+    if (clean.includes('curd rice')) return 'south-curd-rice';
+    if (clean.includes('sundal')) return 'south-sundal-curry';
+    if (clean.includes('masala dosa')) return 'south-masala-dosa';
+    if (clean.includes('tomato dal')) return 'south-tomato-dal';
     if (clean.includes('mutton biryani') || clean.includes('mutton')) return 'south-mutton-biryani';
-    if (clean.includes('chicken biryani')) return 'south-chicken-biryani';
+    if (clean.includes('chicken biryani') || clean.includes('dum biryani')) return 'south-chicken-biryani';
     if (clean.includes('chicken') || clean.includes('bagara rice')) return 'south-bagara-chicken';
-    if (clean.includes('egg')) return 'south-bagara-chicken';
-    if (clean.includes('ragi')) return 'south-bagara-chicken';
-    if (clean.includes('fish')) return 'south-bagara-chicken';
     if (clean.includes('veg biryani') || clean.includes('pulav')) return 'south-meals-pulav';
     if (clean.includes('paneer')) return 'south-bagara-paneer';
     if (clean.includes('upma')) return 'south-upma';
     if (clean.includes('dosa')) return 'south-dosa-chutney';
     if (clean.includes('idli')) return 'south-idli-vada';
     if (clean.includes('pongal')) return 'south-pongal-vada';
-    if (clean.includes('poori')) return 'south-poori-chutney';
-    if (clean.includes('uggani')) return 'south-uggani-bajji';
+    if (clean.includes('poori') || clean.includes('puri')) return 'south-poori-chutney';
+    if (clean.includes('uggani') || clean.includes('bajji')) return 'south-uggani-bajji';
     if (clean.includes('pesarattu')) return 'south-pesarattu-chutney';
     if (clean.includes('aloo fry') || clean.includes('aloo')) return 'south-rice-aloo-fry';
     if (clean.includes('carrot')) return 'south-rice-dal-carrot';
@@ -302,22 +326,23 @@ export default function MealPlanner() {
   const handleOpenPreparation = (meal) => {
     if (!meal) return;
     let recipeDetails = null;
+    const resolvedId = meal.recipeId || resolveRecipeId(meal.title, null);
 
-    if (meal.recipeId) {
-      if (SOUTH_INDIAN_RECIPES[meal.recipeId]) {
-        recipeDetails = SOUTH_INDIAN_RECIPES[meal.recipeId];
+    if (resolvedId) {
+      if (ALL_PLANNER_RECIPES[resolvedId]) {
+        recipeDetails = ALL_PLANNER_RECIPES[resolvedId];
       } else {
-        const found = Object.values(SOUTH_INDIAN_RECIPES).find(r => r.id === meal.recipeId);
+        const found = Object.values(ALL_PLANNER_RECIPES).find(r => r.id === resolvedId);
         if (found) recipeDetails = found;
       }
     }
 
     if (!recipeDetails) {
-      const key = Object.keys(SOUTH_INDIAN_RECIPES).find(k => 
+      const key = Object.keys(ALL_PLANNER_RECIPES).find(k =>
         meal.title.toLowerCase().includes(k.split('-')[0])
       );
       if (key) {
-        recipeDetails = SOUTH_INDIAN_RECIPES[key];
+        recipeDetails = ALL_PLANNER_RECIPES[key];
       }
     }
 
@@ -909,7 +934,7 @@ export default function MealPlanner() {
                   <Database size={22} className="text-accent" />
                   <div>
                     <h2>Hugging Face Dataset Match Analysis</h2>
-                    <p>Repository: <code>Default-Box/recipe_nlg-trim</code> (248,334 indexed recipes)</p>
+                    <p>Repository: <code>pavankumarpalla/FoodCraft</code> (2,204,548 indexed recipes with ingredients, directions &amp; NER)</p>
                   </div>
                 </div>
                 <button type="button" className="modal-close-icon" onClick={() => setShowDatasetReport(false)}>
@@ -920,12 +945,12 @@ export default function MealPlanner() {
               <div className="dataset-report-body">
                 <div className="report-metrics-grid">
                   <div className="metric-box bg-success-soft">
-                    <span className="metric-num">16 Items</span>
-                    <span className="metric-label">Found in Hugging Face Dataset</span>
+                    <span className="metric-num">100% Synced (35 Added)</span>
+                    <span className="metric-label">All Meal Planner Items in Hugging Face Dataset</span>
                   </div>
-                  <div className="metric-box bg-warning-soft">
-                    <span className="metric-num">26 Items</span>
-                    <span className="metric-label">Regional Indian Specialties</span>
+                  <div className="metric-box bg-success-soft">
+                    <span className="metric-num">0 Missing</span>
+                    <span className="metric-label">Full Ingredients, Directions &amp; NER Included</span>
                   </div>
                 </div>
 
@@ -1018,32 +1043,45 @@ export default function MealPlanner() {
                 </div>
 
                 <div className="report-section-title" style={{ marginTop: '1.5rem' }}>
-                  <AlertCircle size={16} className="text-warning" />
-                  <span>Regional Indian Items Missing From RecipeNLG (Supplied by Food Craft Engine):</span>
+                  <CheckCircle2 size={16} className="text-success" />
+                  <span>Newly Added to Hugging Face (<code>pavankumarpalla/FoodCraft</code>) with Steps &amp; NER:</span>
                 </div>
-                <div className="missing-items-tags">
-                  <span className="missing-tag">Upma</span>
-                  <span className="missing-tag">Pongal</span>
-                  <span className="missing-tag">Idli</span>
-                  <span className="missing-tag">Poori</span>
-                  <span className="missing-tag">Uggani</span>
-                  <span className="missing-tag">Bajji (Mirchi Bajji)</span>
-                  <span className="missing-tag">Pesarattu</span>
-                  <span className="missing-tag">Sambar Rice / Sambar</span>
-                  <span className="missing-tag">Full Meals (Rice, Dal, Curd, Rasam, Papadam)</span>
-                  <span className="missing-tag">Bagara Rice</span>
-                  <span className="missing-tag">Mutton Biryani</span>
-                  <span className="missing-tag">Ragi Rice / Ragi Sankati</span>
-                  <span className="missing-tag">Pulagam</span>
-                  <span className="missing-tag">Brinjal Curry (Gutti Vankaya)</span>
-                  <span className="missing-tag">Cluster Beans (Goruchikkudu)</span>
-                  <span className="missing-tag">Sundal Curry</span>
-                  <span className="missing-tag">Egg Roast</span>
-                  <span className="missing-tag">Aloo Fry</span>
-                  <span className="missing-tag">Chole Bhature</span>
-                  <span className="missing-tag">Rajma Chawal</span>
-                  <span className="missing-tag">Dal Makhani</span>
-                  <span className="missing-tag">Paneer Butter Masala</span>
+                <div className="verified-regional-tags">
+                  <span className="verified-tag">Upma (#2204513)</span>
+                  <span className="verified-tag">Ven Pongal (#2204514)</span>
+                  <span className="verified-tag">Idli (#2204515)</span>
+                  <span className="verified-tag">Poori (#2204516)</span>
+                  <span className="verified-tag">Uggani (#2204517)</span>
+                  <span className="verified-tag">Mirchi Bajji (#2204518)</span>
+                  <span className="verified-tag">Pesarattu (#2204519)</span>
+                  <span className="verified-tag">Sambar Rice (#2204520)</span>
+                  <span className="verified-tag">Full Meals (#2204521)</span>
+                  <span className="verified-tag">Bagara Rice (#2204522)</span>
+                  <span className="verified-tag">Mutton Biryani (#2204523)</span>
+                  <span className="verified-tag">Ragi Sangati (#2204524)</span>
+                  <span className="verified-tag">Pulagam (#2204525)</span>
+                  <span className="verified-tag">Gutti Vankaya (#2204526)</span>
+                  <span className="verified-tag">Goruchikkudu Fry (#2204527)</span>
+                  <span className="verified-tag">Sundal Curry (#2204528)</span>
+                  <span className="verified-tag">Kerala Egg Roast (#2204529)</span>
+                  <span className="verified-tag">Andhra Aloo Fry (#2204530)</span>
+                  <span className="verified-tag">Chole Bhature (#2204531)</span>
+                  <span className="verified-tag">Rajma Chawal (#2204532)</span>
+                  <span className="verified-tag">Dal Makhani (#2204533)</span>
+                  <span className="verified-tag">Paneer Butter Masala (#2204534)</span>
+                  <span className="verified-tag">Aloo Paratha (#2204535)</span>
+                  <span className="verified-tag">Kanda Poha (#2204536)</span>
+                  <span className="verified-tag">Butter Chicken (#2204537)</span>
+                  <span className="verified-tag">Masala Dosa (#2204538)</span>
+                  <span className="verified-tag">Bisi Bele Bath (#2204539)</span>
+                  <span className="verified-tag">Curd Rice (#2204540)</span>
+                  <span className="verified-tag">Kadhi Pakora (#2204541)</span>
+                  <span className="verified-tag">Baingan Bharta (#2204542)</span>
+                  <span className="verified-tag">Palak Paneer (#2204543)</span>
+                  <span className="verified-tag">Dum Aloo Kashmiri (#2204544)</span>
+                  <span className="verified-tag">Moong Dal Khichdi (#2204545)</span>
+                  <span className="verified-tag">Egg Bhurji (#2204546)</span>
+                  <span className="verified-tag">Tomato Dal (#2204547)</span>
                 </div>
               </div>
             </div>

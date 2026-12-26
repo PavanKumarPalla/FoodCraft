@@ -133,10 +133,13 @@ def build_index(
     if max_recipes is None:
         max_recipes = settings.INDEX_MAX_RECIPES
 
-    # Subset if requested (0 = use all)
+    # Subset if requested (0 = use all) — preserve tail rows so appended regional recipes are always indexed
     if max_recipes > 0 and len(df) > max_recipes:
-        logger.info("Subsetting dataset: %d → %d recipes", len(df), max_recipes)
-        df = df.head(max_recipes).copy()
+        logger.info("Subsetting dataset: %d → %d recipes (preserving regional tail rows)", len(df), max_recipes)
+        tail_keep = min(200, max_recipes // 10)
+        head_df = df.head(max_recipes - tail_keep)
+        tail_df = df.tail(tail_keep)
+        df = pd.concat([head_df, tail_df]).drop_duplicates(subset=["title"]).reset_index(drop=True)
     else:
         df = df.copy()
 
