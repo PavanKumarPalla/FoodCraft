@@ -22,6 +22,19 @@ const ALL_PLANNER_RECIPES = {
   ...EXTRA_REGIONAL_RECIPES,
 };
 
+const HF_MEAL_IMAGE_BASE =
+  'https://huggingface.co/datasets/pavankumarpalla/FoodCraft-Meal-Planner/resolve/main/images';
+
+const hfMealImg = (filename) => `${HF_MEAL_IMAGE_BASE}/${filename}`;
+
+const fallbackLocalMealImg = (e) => {
+  const src = e.currentTarget.getAttribute('src') || '';
+  if (src.startsWith(HF_MEAL_IMAGE_BASE)) {
+    const filename = src.slice(HF_MEAL_IMAGE_BASE.length + 1);
+    e.currentTarget.src = `/images/meal_planner_images/${filename}`;
+  }
+};
+
 export default function MealPlanner() {
   const { currentUser, userProfile, logActivity, isSidebarOpen, toggleSidebar } = useFoodCraft();
   const navigate = useNavigate();
@@ -62,138 +75,103 @@ export default function MealPlanner() {
   const currentDayData = activePlanList[selectedDayIndex] || activePlanList[0];
   const currentDateInfo = weekDates[selectedDayIndex] || weekDates[0];
 
-  // Dynamic dish image resolver ensuring every dish option receives its authentic photo
+  // Dynamic dish image resolver fetching directly from Hugging Face (`pavankumarpalla/FoodCraft-Meal-Planner`)
   const resolveDishImage = (dishTitle, fallbackImage) => {
     if (!dishTitle) return fallbackImage;
     const clean = dishTitle.toLowerCase().replace(/^(non-veg|veg):\s*/i, '').trim();
 
-    // Mutton specialties
     if (clean.includes('mutton biryani') || clean.includes('mutton curry') || clean.includes('mutton')) {
-      return '/images/meal_planner_images/mutton_biryani.jpg';
+      return hfMealImg('mutton_biryani.jpg');
     }
-    // Ragi Sangati / Ragi Rice
     if (clean.includes('ragi')) {
-      return '/images/meal_planner_images/ragi_sankati.jpg';
+      return hfMealImg('ragi_sankati.jpg');
     }
-    // Fish specialties
     if (clean.includes('fish')) {
-      return '/images/meal_planner_images/fish_curry.jpg';
+      return hfMealImg('fish_curry.jpg');
     }
-    // Egg specialties
     if (clean.includes('egg')) {
-      return '/images/meal_planner_images/egg_curry.jpg';
-    }
-    // Chicken varieties
-    if (clean.includes('chicken fry')) {
-      return '/images/meal_planner_images/chicken_curry.jpg';
+      return hfMealImg('egg_curry.jpg');
     }
     if (clean.includes('chicken biryani')) {
-      return '/images/meal_planner_images/chicken_biryani.jpg';
+      return hfMealImg('chicken_biryani.jpg');
     }
     if (clean.includes('chicken') && clean.includes('bagara')) {
-      return '/images/meal_planner_images/bagara_rice.jpg';
+      return hfMealImg('bagara_rice.jpg');
     }
-    if (clean.includes('chicken curry') || clean.includes('chicken')) {
-      return '/images/meal_planner_images/chicken_curry.jpg';
+    if (clean.includes('chicken') || clean.includes('butter chicken')) {
+      return hfMealImg('chicken_curry.jpg');
     }
-    // Bagara Rice variations
     if (clean.includes('bagara rice')) {
-      return '/images/meal_planner_images/bagara_rice.jpg';
+      return hfMealImg('bagara_rice.jpg');
     }
-    // Biryani & Pulav
-    if (clean.includes('brinjal biryani') || clean.includes('gutti vankaya')) {
-      return '/images/meal_planner_images/brinjal_curry.jpg';
+    if (clean.includes('brinjal') || clean.includes('gutti vankaya') || clean.includes('baingan')) {
+      return hfMealImg('brinjal_curry.jpg');
     }
     if (clean.includes('veg biryani') || clean.includes('pulav') || clean.includes('pulao')) {
-      return '/images/meal_planner_images/pulav.jpg';
+      return hfMealImg('pulav.jpg');
     }
-    // Paneer
     if (clean.includes('paneer')) {
-      return '/images/meal_planner_images/paneer_curry.jpg';
+      return hfMealImg('paneer_curry.jpg');
     }
-    // Sambar
-    if (clean.includes('sambar')) {
-      return '/images/meal_planner_images/sambar_rice.jpg';
-    }
-    // Aloo Fry / Potato / Sabzi
-    if (clean.includes('aloo fry') || clean.includes('potato') || clean.includes('aloo')) {
-      return '/images/meal_planner_images/aloo_curry.jpg';
-    }
-    // Bendakaya / Okra / Bhindi
-    if (clean.includes('bendakaya') || clean.includes('okra') || clean.includes('bhindi')) {
-      return '/images/meal_planner_images/tomato_rice.jpg';
-    }
-    // Cluster beans (Goruchikkudu) or Full Meals
-    if (clean.includes('cluster beans') || clean.includes('goruchikkudu') || clean.includes('full meals') || clean.includes('kadhi')) {
-      return '/images/meal_planner_images/full_meals.jpg';
-    }
-    // Carrot Poriyal
-    if (clean.includes('carrot')) {
-      return '/images/meal_planner_images/rice_dal_carrot.jpg';
-    }
-    // Chapati / Roti / Phulka / Naan
-    if (clean.includes('chapati') || clean.includes('phulka') || clean.includes('roti') || clean.includes('naan') || clean.includes('thepla')) {
-      return '/images/meal_planner_images/chapati.jpg';
-    }
-    // Paratha
-    if (clean.includes('paratha')) {
-      return '/images/meal_planner_images/paratha.jpg';
-    }
-    // Chole Bhature
-    if (clean.includes('chole') || clean.includes('bhature')) {
-      return '/images/meal_planner_images/chole_bhature.jpg';
-    }
-    // Rajma Chawal
-    if (clean.includes('rajma')) {
-      return '/images/meal_planner_images/rajma_chawal.jpg';
-    }
-    // Dal Makhani
     if (clean.includes('dal makhani')) {
-      return '/images/meal_planner_images/dal_makhani.jpg';
+      return hfMealImg('dal_makhani.jpg');
     }
-    // Poha
+    if (clean.includes('rajma')) {
+      return hfMealImg('rajma_chawal.jpg');
+    }
+    if (clean.includes('chole') || clean.includes('bhature')) {
+      return hfMealImg('chole_bhature.jpg');
+    }
+    if (clean.includes('paratha')) {
+      return hfMealImg('paratha.jpg');
+    }
     if (clean.includes('poha')) {
-      return '/images/meal_planner_images/poha.jpg';
+      return hfMealImg('poha.jpg');
     }
-    // Dosa
-    if (clean.includes('dosa') || clean.includes('dosai')) {
-      return '/images/meal_planner_images/dosa.jpg';
+    if (clean.includes('sambar')) {
+      return hfMealImg('sambar_rice.jpg');
     }
-    // Idli
-    if (clean.includes('idli')) {
-      return '/images/meal_planner_images/idli_vada.jpg';
+    if (clean.includes('aloo fry') || clean.includes('dum aloo') || clean.includes('potato') || clean.includes('aloo')) {
+      return hfMealImg('aloo_curry.jpg');
     }
-    // Pongal
-    if (clean.includes('pongal')) {
-      return '/images/meal_planner_images/pongal_vada.jpg';
+    if (clean.includes('bendakaya') || clean.includes('okra') || clean.includes('bhindi') || clean.includes('tomato rice')) {
+      return hfMealImg('tomato_rice.jpg');
     }
-    // Poori
-    if (clean.includes('poori') || clean.includes('puri')) {
-      return '/images/meal_planner_images/poori.jpg';
-    }
-    // Uggani / Bajji
-    if (clean.includes('uggani') || clean.includes('bajji')) {
-      return '/images/meal_planner_images/uggani_bajji.jpg';
-    }
-    // Pesarattu
-    if (clean.includes('pesarattu')) {
-      return '/images/meal_planner_images/pesarattu.jpg';
-    }
-    // Upma
-    if (clean.includes('upma')) {
-      return '/images/meal_planner_images/upma.jpg';
-    }
-    // Rice & Dal
-    if (clean.includes('rice') && clean.includes('dal')) {
-      return '/images/meal_planner_images/rice_dal_carrot.jpg';
-    }
-    // Lemon Rice
     if (clean.includes('lemon rice')) {
-      return '/images/meal_planner_images/lemon_rice.jpg';
+      return hfMealImg('lemon_rice.jpg');
     }
-    // Tomato Rice
-    if (clean.includes('tomato rice')) {
-      return '/images/meal_planner_images/tomato_rice.jpg';
+    if (clean.includes('carrot')) {
+      return hfMealImg('rice_dal_carrot.jpg');
+    }
+    if (clean.includes('cluster beans') || clean.includes('goruchikkudu') || clean.includes('full meals') || clean.includes('kadhi') || clean.includes('khichdi')) {
+      return hfMealImg('full_meals.jpg');
+    }
+    if (clean.includes('chapati') || clean.includes('phulka') || clean.includes('roti') || clean.includes('naan') || clean.includes('thepla')) {
+      return hfMealImg('chapati.jpg');
+    }
+    if (clean.includes('pesarattu')) {
+      return hfMealImg('pesarattu.jpg');
+    }
+    if (clean.includes('dosa') || clean.includes('dosai')) {
+      return hfMealImg('dosa.jpg');
+    }
+    if (clean.includes('idli')) {
+      return hfMealImg('idli_vada.jpg');
+    }
+    if (clean.includes('pongal')) {
+      return hfMealImg('pongal_vada.jpg');
+    }
+    if (clean.includes('poori') || clean.includes('puri')) {
+      return hfMealImg('poori.jpg');
+    }
+    if (clean.includes('uggani') || clean.includes('bajji')) {
+      return hfMealImg('uggani_bajji.jpg');
+    }
+    if (clean.includes('upma')) {
+      return hfMealImg('upma.jpg');
+    }
+    if (clean.includes('rice') && clean.includes('dal')) {
+      return hfMealImg('rice_dal_carrot.jpg');
     }
 
     return fallbackImage;
@@ -301,7 +279,7 @@ export default function MealPlanner() {
         type: 'meal_planner',
         title: `Selected ${slot}: ${optTitle}`,
         meta: `${day.day}`,
-        image: resolveDishImage(optTitle, '/images/meal_planner_images/dosa.jpg'),
+        image: resolveDishImage(optTitle, hfMealImg('dosa.jpg')),
         link: '/meal-planner'
       });
     }
@@ -587,6 +565,7 @@ export default function MealPlanner() {
                     <img 
                       key={`bf_${currentMeals.breakfast.title}_${currentMeals.breakfast.image}`}
                       src={currentMeals.breakfast.image} 
+                      onError={fallbackLocalMealImg}
                       alt={currentMeals.breakfast.title} 
                       className="meal-card-img" 
                     />
@@ -658,6 +637,7 @@ export default function MealPlanner() {
                     <img 
                       key={`lu_${currentMeals.lunch.title}_${currentMeals.lunch.image}`}
                       src={currentMeals.lunch.image} 
+                      onError={fallbackLocalMealImg}
                       alt={currentMeals.lunch.title} 
                       className="meal-card-img" 
                     />
@@ -729,6 +709,7 @@ export default function MealPlanner() {
                     <img 
                       key={`di_${currentMeals.dinner.title}_${currentMeals.dinner.image}`}
                       src={currentMeals.dinner.image} 
+                      onError={fallbackLocalMealImg}
                       alt={currentMeals.dinner.title} 
                       className="meal-card-img" 
                     />
@@ -817,7 +798,7 @@ export default function MealPlanner() {
 
               {/* Modal Hero Banner */}
               <div className="prep-modal-hero">
-                <img src={activePreparationRecipe.image} alt={activePreparationRecipe.title} className="prep-hero-img" />
+                <img src={activePreparationRecipe.image} onError={fallbackLocalMealImg} alt={activePreparationRecipe.title} className="prep-hero-img" />
                 <div className="prep-hero-overlay">
                   <div className="prep-meta-tags">
                     <span className="tag-cuisine">{activePreparationRecipe.cuisine}</span>

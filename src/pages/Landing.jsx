@@ -289,7 +289,7 @@ export default function Landing() {
                     alt="Authentic Delicious Biryani"
                     className="hero-dish-img"
                     onError={(e) => {
-                      e.target.src = '/images/meal_planner_images/chicken_biryani.jpg';
+                      e.target.src = 'https://huggingface.co/datasets/pavankumarpalla/FoodCraft-Meal-Planner/resolve/main/images/chicken_biryani.jpg';
                     }}
                   />
                   <div className="dish-glow-overlay" />

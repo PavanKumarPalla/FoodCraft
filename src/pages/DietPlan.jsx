@@ -147,7 +147,7 @@ const CURATED_DIET_RECIPES = [
     time: 25,
     protein: "13g",
     dietType: "Light & Easy",
-    image: "/images/meal_planner_images/rice_dal_carrot.jpg",
+    image: "https://huggingface.co/datasets/pavankumarpalla/FoodCraft-Meal-Planner/resolve/main/images/rice_dal_carrot.jpg",
     tags: ["Easy Digest", "Balanced", "Diabetic Friendly"]
   },
   {
