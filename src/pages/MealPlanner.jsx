@@ -3,9 +3,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { 
   Calendar, Coffee, Sun, Moon, Clock, Flame, Dumbbell, 
-  ChevronRight, BookOpen, CheckCircle2, Database, AlertCircle, 
-  Sparkles, Layers, X, Menu, Bell, User, Utensils, Check, ArrowRight,
-  Leaf
+  ChevronRight, BookOpen, Database, 
+  Sparkles, Layers, X, Utensils, Check
 } from 'lucide-react';
 import { 
   SOUTH_INDIAN_7_DAY_PLAN, 
@@ -35,7 +34,6 @@ export default function MealPlanner() {
   });
   const [viewMode, setViewMode] = useState('daily'); // 'daily' | 'weekly'
   const [activePreparationRecipe, setActivePreparationRecipe] = useState(null);
-  const [showDatasetReport, setShowDatasetReport] = useState(false);
 
   // Persistent user-selected meal options across days & slots
   const [selectedMealOption, setSelectedMealOption] = useState(() => {
@@ -468,16 +466,6 @@ export default function MealPlanner() {
           </div>
 
           <div className="planner-hero-actions">
-            <button 
-              type="button" 
-              className="btn-dataset-report"
-              onClick={() => setShowDatasetReport(true)}
-              id="view-dataset-report-btn"
-            >
-              <Database size={15} />
-              <span>Dataset Report</span>
-            </button>
-
             <div className="planner-view-toggle">
               <button
                 type="button"
@@ -919,169 +907,6 @@ export default function MealPlanner() {
                       </div>
                     ))}
                   </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ── DATASET ANALYSIS REPORT MODAL ── */}
-        {showDatasetReport && (
-          <div className="modal-backdrop" onClick={() => setShowDatasetReport(false)}>
-            <div className="dataset-report-modal" onClick={e => e.stopPropagation()}>
-              <div className="report-modal-header">
-                <div className="header-left-title">
-                  <Database size={22} className="text-accent" />
-                  <div>
-                    <h2>Hugging Face Dataset Match Analysis</h2>
-                    <p>Repository: <code>pavankumarpalla/FoodCraft</code> (2,204,548 indexed recipes with ingredients, directions &amp; NER)</p>
-                  </div>
-                </div>
-                <button type="button" className="modal-close-icon" onClick={() => setShowDatasetReport(false)}>
-                  <X size={20} />
-                </button>
-              </div>
-
-              <div className="dataset-report-body">
-                <div className="report-metrics-grid">
-                  <div className="metric-box bg-success-soft">
-                    <span className="metric-num">100% Synced (35 Added)</span>
-                    <span className="metric-label">All Meal Planner Items in Hugging Face Dataset</span>
-                  </div>
-                  <div className="metric-box bg-success-soft">
-                    <span className="metric-num">0 Missing</span>
-                    <span className="metric-label">Full Ingredients, Directions &amp; NER Included</span>
-                  </div>
-                </div>
-
-                <div className="report-section-title">
-                  <CheckCircle2 size={16} className="text-success" />
-                  <span>Found in Hugging Face RecipeNLG Dataset:</span>
-                </div>
-                <div className="report-items-table-wrap">
-                  <table className="report-table">
-                    <thead>
-                      <tr>
-                        <th>Your Meal Item</th>
-                        <th>Dataset Match Title</th>
-                        <th>Found Recipes</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td><strong>Dosa</strong></td>
-                        <td>Lace Dosai</td>
-                        <td>1 recipe</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Chutney</strong></td>
-                        <td>Mango Chutney / Coconut Chutney</td>
-                        <td>79 recipes</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Vada</strong></td>
-                        <td>Vadai</td>
-                        <td>4 recipes</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Tomato Rice</strong></td>
-                        <td>Tomato Rice Soup / Spiced Rice</td>
-                        <td>12 recipes</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Lemon Rice</strong></td>
-                        <td>Lemon Rice</td>
-                        <td>11 recipes</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Chicken Curry</strong></td>
-                        <td>Chicken Curry</td>
-                        <td>57 recipes</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Chicken Fry</strong></td>
-                        <td>Herb Chicken Fry</td>
-                        <td>2 recipes</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Fish Curry</strong></td>
-                        <td>Vegetable Fish Curry</td>
-                        <td>2 recipes</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Mushroom Curry</strong></td>
-                        <td>Mushroom Curry</td>
-                        <td>1 recipe</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Chapati</strong></td>
-                        <td>Chapati (Soft Rolled Flatbread)</td>
-                        <td>3 recipes</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Vegetable Curry</strong></td>
-                        <td>Vegetable Curry</td>
-                        <td>2 recipes</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Biryani</strong></td>
-                        <td>Masoods' Kheema Biryani</td>
-                        <td>2 recipes</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Pulav / Pulao</strong></td>
-                        <td>Rice Pulao</td>
-                        <td>2 recipes</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Curd</strong></td>
-                        <td>Lemon Curd</td>
-                        <td>20 recipes</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="report-section-title" style={{ marginTop: '1.5rem' }}>
-                  <CheckCircle2 size={16} className="text-success" />
-                  <span>Newly Added to Hugging Face (<code>pavankumarpalla/FoodCraft</code>) with Steps &amp; NER:</span>
-                </div>
-                <div className="verified-regional-tags">
-                  <span className="verified-tag">Upma (#2204513)</span>
-                  <span className="verified-tag">Ven Pongal (#2204514)</span>
-                  <span className="verified-tag">Idli (#2204515)</span>
-                  <span className="verified-tag">Poori (#2204516)</span>
-                  <span className="verified-tag">Uggani (#2204517)</span>
-                  <span className="verified-tag">Mirchi Bajji (#2204518)</span>
-                  <span className="verified-tag">Pesarattu (#2204519)</span>
-                  <span className="verified-tag">Sambar Rice (#2204520)</span>
-                  <span className="verified-tag">Full Meals (#2204521)</span>
-                  <span className="verified-tag">Bagara Rice (#2204522)</span>
-                  <span className="verified-tag">Mutton Biryani (#2204523)</span>
-                  <span className="verified-tag">Ragi Sangati (#2204524)</span>
-                  <span className="verified-tag">Pulagam (#2204525)</span>
-                  <span className="verified-tag">Gutti Vankaya (#2204526)</span>
-                  <span className="verified-tag">Goruchikkudu Fry (#2204527)</span>
-                  <span className="verified-tag">Sundal Curry (#2204528)</span>
-                  <span className="verified-tag">Kerala Egg Roast (#2204529)</span>
-                  <span className="verified-tag">Andhra Aloo Fry (#2204530)</span>
-                  <span className="verified-tag">Chole Bhature (#2204531)</span>
-                  <span className="verified-tag">Rajma Chawal (#2204532)</span>
-                  <span className="verified-tag">Dal Makhani (#2204533)</span>
-                  <span className="verified-tag">Paneer Butter Masala (#2204534)</span>
-                  <span className="verified-tag">Aloo Paratha (#2204535)</span>
-                  <span className="verified-tag">Kanda Poha (#2204536)</span>
-                  <span className="verified-tag">Butter Chicken (#2204537)</span>
-                  <span className="verified-tag">Masala Dosa (#2204538)</span>
-                  <span className="verified-tag">Bisi Bele Bath (#2204539)</span>
-                  <span className="verified-tag">Curd Rice (#2204540)</span>
-                  <span className="verified-tag">Kadhi Pakora (#2204541)</span>
-                  <span className="verified-tag">Baingan Bharta (#2204542)</span>
-                  <span className="verified-tag">Palak Paneer (#2204543)</span>
-                  <span className="verified-tag">Dum Aloo Kashmiri (#2204544)</span>
-                  <span className="verified-tag">Moong Dal Khichdi (#2204545)</span>
-                  <span className="verified-tag">Egg Bhurji (#2204546)</span>
-                  <span className="verified-tag">Tomato Dal (#2204547)</span>
                 </div>
               </div>
             </div>
