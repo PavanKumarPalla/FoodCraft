@@ -423,6 +423,7 @@ export default function MealPlanner() {
         <span className="liquid-orb liquid-orb-1" />
         <span className="liquid-orb liquid-orb-2" />
         <span className="liquid-orb liquid-orb-3" />
+        <span className="liquid-orb liquid-orb-4" />
       </div>
 
       {/* Main Content Area */}
