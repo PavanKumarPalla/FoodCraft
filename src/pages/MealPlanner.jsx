@@ -14,6 +14,13 @@ import {
 } from '../data/mealPlanData';
 import { EXTRA_REGIONAL_RECIPES } from '../data/regionalRecipesExtra';
 import { calculateDishNutrition } from '../utils/nutritionCalculator';
+import {
+  HF_MEAL_IMAGE_BASE,
+  fetchAndCacheImage,
+  getCachedMealImageSync,
+  preloadMealImages,
+  toLocalFallbackUrl,
+} from '../utils/mealImageCache';
 import { useFoodCraft } from '../context/FoodCraftContext';
 import './MealPlanner.css';
 
@@ -22,18 +29,44 @@ const ALL_PLANNER_RECIPES = {
   ...EXTRA_REGIONAL_RECIPES,
 };
 
-const HF_MEAL_IMAGE_BASE =
-  'https://huggingface.co/datasets/pavankumarpalla/FoodCraft-Meal-Planner/resolve/main/images';
-
 const hfMealImg = (filename) => `${HF_MEAL_IMAGE_BASE}/${filename}`;
 
-const fallbackLocalMealImg = (e) => {
-  const src = e.currentTarget.getAttribute('src') || '';
-  if (src.startsWith(HF_MEAL_IMAGE_BASE)) {
-    const filename = src.slice(HF_MEAL_IMAGE_BASE.length + 1);
-    e.currentTarget.src = `/images/meal_planner_images/${filename}`;
-  }
-};
+function CachedMealImage({ src, alt, className }) {
+  const [resolvedSrc, setResolvedSrc] = useState(() => getCachedMealImageSync(src) || src);
+
+  useEffect(() => {
+    let active = true;
+    const syncHit = getCachedMealImageSync(src);
+    if (syncHit) {
+      setResolvedSrc(syncHit);
+      return;
+    }
+    setResolvedSrc(src);
+    fetchAndCacheImage(src).then((cachedUrl) => {
+      if (active && cachedUrl) {
+        setResolvedSrc(cachedUrl);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [src]);
+
+  return (
+    <img
+      src={resolvedSrc}
+      alt={alt}
+      className={className}
+      decoding="async"
+      onError={(e) => {
+        const fb = toLocalFallbackUrl(src);
+        if (e.currentTarget.getAttribute('src') !== fb) {
+          e.currentTarget.src = fb;
+        }
+      }}
+    />
+  );
+}
 
 export default function MealPlanner() {
   const { currentUser, userProfile, logActivity, isSidebarOpen, toggleSidebar } = useFoodCraft();
@@ -66,6 +99,19 @@ export default function MealPlanner() {
 
   // Dynamic live week dates
   const weekDates = useMemo(() => getDynamicWeekDates(), []);
+
+  // Preload active day's and region's meal photos into browser CacheStorage/memory once
+  useEffect(() => {
+    const plan = cuisineRegion === 'south' ? SOUTH_INDIAN_7_DAY_PLAN : NORTH_INDIAN_7_DAY_PLAN;
+    const urls = [];
+    for (const day of plan) {
+      for (const slot of ['breakfast', 'lunch', 'dinner']) {
+        const img = day?.meals?.[slot]?.image;
+        if (img) urls.push(img);
+      }
+    }
+    preloadMealImages(urls);
+  }, [cuisineRegion]);
 
   // Determine active plan based on cuisine region
   const activePlanList = useMemo(() => {
@@ -562,12 +608,10 @@ export default function MealPlanner() {
                   id="meal-slot-breakfast"
                 >
                   <div className="meal-card-img-wrap">
-                    <img 
-                      key={`bf_${currentMeals.breakfast.title}_${currentMeals.breakfast.image}`}
-                      src={currentMeals.breakfast.image} 
-                      onError={fallbackLocalMealImg}
-                      alt={currentMeals.breakfast.title} 
-                      className="meal-card-img" 
+                    <CachedMealImage
+                      src={currentMeals.breakfast.image}
+                      alt={currentMeals.breakfast.title}
+                      className="meal-card-img"
                     />
                     <span className="meal-time-badge">
                       <Coffee size={13} /> Morning • 08:30 AM
@@ -634,12 +678,10 @@ export default function MealPlanner() {
                   id="meal-slot-lunch"
                 >
                   <div className="meal-card-img-wrap">
-                    <img 
-                      key={`lu_${currentMeals.lunch.title}_${currentMeals.lunch.image}`}
-                      src={currentMeals.lunch.image} 
-                      onError={fallbackLocalMealImg}
-                      alt={currentMeals.lunch.title} 
-                      className="meal-card-img" 
+                    <CachedMealImage
+                      src={currentMeals.lunch.image}
+                      alt={currentMeals.lunch.title}
+                      className="meal-card-img"
                     />
                     <span className="meal-time-badge">
                       <Sun size={13} /> Afternoon • 01:15 PM
@@ -706,12 +748,10 @@ export default function MealPlanner() {
                   id="meal-slot-dinner"
                 >
                   <div className="meal-card-img-wrap">
-                    <img 
-                      key={`di_${currentMeals.dinner.title}_${currentMeals.dinner.image}`}
-                      src={currentMeals.dinner.image} 
-                      onError={fallbackLocalMealImg}
-                      alt={currentMeals.dinner.title} 
-                      className="meal-card-img" 
+                    <CachedMealImage
+                      src={currentMeals.dinner.image}
+                      alt={currentMeals.dinner.title}
+                      className="meal-card-img"
                     />
                     <span className="meal-time-badge">
                       <Moon size={13} /> Night • 08:30 PM
@@ -798,7 +838,7 @@ export default function MealPlanner() {
 
               {/* Modal Hero Banner */}
               <div className="prep-modal-hero">
-                <img src={activePreparationRecipe.image} onError={fallbackLocalMealImg} alt={activePreparationRecipe.title} className="prep-hero-img" />
+                <CachedMealImage src={activePreparationRecipe.image} alt={activePreparationRecipe.title} className="prep-hero-img" />
                 <div className="prep-hero-overlay">
                   <div className="prep-meta-tags">
                     <span className="tag-cuisine">{activePreparationRecipe.cuisine}</span>
