@@ -1,87 +1,36 @@
 // src/pages/Profile.jsx
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { 
-  Heart, 
-  ChefHat, 
-  Calendar, 
-  Star, 
-  Clock, 
-  Flame, 
-  ArrowRight, 
-  Pencil, 
-  User, 
-  Menu, 
-  Bell, 
-  Dumbbell, 
-  X
+import {
+  Heart,
+  ChefHat,
+  Calendar,
+  Activity,
+  Clock,
+  Flame,
+  ArrowRight,
+  Pencil,
+  User,
+  Sparkles,
+  X,
 } from 'lucide-react';
 import { useFoodCraft } from '../context/FoodCraftContext';
+import { PREBUILT_DIET_PLANS } from '../data/dietPlanRecipes';
 import ImageAdjustModal from '../components/ImageAdjustModal';
 import './Profile.css';
 
-// 3 Default favorite dishes matching Image 4
-const PROFILE_FAVOURITES = [
-  {
-    id: "rcp-pasta-creamy",
-    title: "Creamy Tomato Pasta",
-    time: 25,
-    image: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=600&q=80",
-    isFav: true
-  },
-  {
-    id: "rcp-rice-fried",
-    title: "Veg Fried Rice",
-    time: 20,
-    image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=600&q=80",
-    isFav: false
-  },
-  {
-    id: "rcp-omelette-veg",
-    title: "Vegetable Omelette",
-    time: 15,
-    image: "https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=600&q=80",
-    isFav: false
-  }
-];
-
-// 3 Frequently Cooked Dishes matching Image 4
-const FREQUENTLY_COOKED = [
-  {
-    id: "cook-1",
-    title: "Quinoa Salad Bowl",
-    time: 20,
-    cookedCount: 3,
-    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    id: "cook-2",
-    title: "Grilled Veg Wrap",
-    time: 15,
-    cookedCount: 3,
-    image: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    id: "cook-3",
-    title: "Mixed Vegetable Soup",
-    time: 25,
-    cookedCount: 2,
-    image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=600&q=80"
-  }
-];
-
 export default function Profile() {
-  const { 
-    currentUser, 
-    userProfile, 
-    updateProfile, 
-    favorites, 
-    toggleFavorite, 
-    cookedRecipes, 
+  const {
+    currentUser,
+    userProfile,
+    updateProfile,
+    recipes,
+    favorites,
+    favoriteItems,
+    toggleFavorite,
+    cookedRecipes,
     markCooked,
     recentActivity,
-    isSidebarOpen,
-    toggleSidebar
   } = useFoodCraft();
 
   const navigate = useNavigate();
@@ -89,7 +38,7 @@ export default function Profile() {
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
 
   // Profile Edit fields
-  const [editName, setEditName] = useState(currentUser?.name || userProfile?.name || 'Murali Krishna');
+  const [editName, setEditName] = useState(currentUser?.name || userProfile?.name || 'FoodCraft Chef');
   const [editPreference, setEditPreference] = useState(userProfile?.dietaryPreference || 'Vegetarian');
   const [editCalories, setEditCalories] = useState(userProfile?.dailyCalorieTarget || 2000);
 
@@ -97,10 +46,66 @@ export default function Profile() {
   const [adjustModalOpen, setAdjustModalOpen] = useState(false);
   const [selectedRawImage, setSelectedRawImage] = useState(null);
 
-  const displayName = currentUser?.name || userProfile?.name || 'Murali Krishna';
-  const displayAvatar = userProfile?.avatar && !userProfile.avatar.includes('unsplash.com') 
-    ? userProfile.avatar 
-    : null;
+  const displayName = currentUser?.name || userProfile?.name || 'FoodCraft Chef';
+  const displayAvatar =
+    userProfile?.avatar && !userProfile.avatar.includes('unsplash.com')
+      ? userProfile.avatar
+      : null;
+
+  // Real saved favourites matching Favorites.jsx (zero fake/duplicate fallback cards)
+  const realFavoriteDishes = useMemo(() => {
+    const byId = new Map();
+    recipes.forEach((r) => {
+      if (r && r.id) byId.set(r.id, r);
+    });
+    if (favoriteItems && typeof favoriteItems === 'object') {
+      Object.values(favoriteItems).forEach((item) => {
+        if (item && item.id && !byId.has(item.id)) {
+          byId.set(item.id, item);
+        }
+      });
+    }
+    return favorites
+      .map((id) => byId.get(id))
+      .filter(Boolean);
+  }, [recipes, favorites, favoriteItems]);
+
+  // Real cooked recipes sorted by count desc
+  const topCookedDishes = useMemo(() => {
+    if (!Array.isArray(cookedRecipes) || cookedRecipes.length === 0) return [];
+    return [...cookedRecipes].sort((a, b) => (b.count || 1) - (a.count || 1));
+  }, [cookedRecipes]);
+
+  const totalCookedCount = useMemo(
+    () => (Array.isArray(cookedRecipes) ? cookedRecipes.reduce((acc, r) => acc + (r.count || 1), 0) : 0),
+    [cookedRecipes]
+  );
+
+  // Real diet plans synced with localStorage from DietPlan.jsx
+  const { activeDietPlan, customDietPlans } = useMemo(() => {
+    let active = PREBUILT_DIET_PLANS[0];
+    let custom = [];
+    try {
+      const savedActive = localStorage.getItem('foodcraft_active_diet_plan');
+      if (savedActive) {
+        const parsed = JSON.parse(savedActive);
+        if (parsed && parsed.name) active = parsed;
+      }
+      const savedCustom = localStorage.getItem('foodcraft_custom_diet_plans');
+      if (savedCustom) {
+        const parsedCustom = JSON.parse(savedCustom);
+        if (Array.isArray(parsedCustom)) custom = parsedCustom;
+      }
+    } catch {}
+    return { activeDietPlan: active, customDietPlans: custom };
+  }, []);
+
+  const dietPlansCount = 1 + customDietPlans.length;
+
+  const activityItems = useMemo(
+    () => (Array.isArray(recentActivity) ? recentActivity.slice(0, 4) : []),
+    [recentActivity]
+  );
 
   const handleAvatarFileChange = (e) => {
     const file = e.target.files && e.target.files[0];
@@ -129,37 +134,30 @@ export default function Profile() {
     await updateProfile({
       name: editName,
       dietaryPreference: editPreference,
-      dailyCalorieTarget: Number(editCalories)
+      dailyCalorieTarget: Number(editCalories),
     });
     setShowEditProfileModal(false);
   };
 
-  // Activity list for Box 4
-  const activityItems = recentActivity && recentActivity.length > 0 ? recentActivity.slice(0, 3) : [
-    { title: "Viewed recipe: Creamy Tomato Pasta", meta: "2 hours ago" },
-    { title: "Added to favourites: Veg Fried Rice", meta: "1 day ago" },
-    { title: "Completed Diet Plan: Weight Loss Plan", meta: "3 days ago" }
-  ];
-
   return (
     <div className="referral-page-layout profile-page-container">
       {/* Hidden file input for Avatar Upload */}
-      <input 
-        type="file" 
-        ref={fileInputRef} 
-        onChange={handleAvatarFileChange} 
-        accept="image/*" 
-        style={{ display: 'none' }} 
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleAvatarFileChange}
+        accept="image/*"
+        style={{ display: 'none' }}
       />
 
       {/* Main Right Content */}
       <div className="referral-main-content">
-        {/* Top Banner matching Image 4 */}
+        {/* Top Banner */}
         <div className="profile-hero-banner">
           <div className="profile-user-group">
             {/* Avatar with edit pencil badge */}
             <div className="profile-avatar-wrap">
-              <div 
+              <div
                 className="profile-avatar-circle"
                 onClick={() => fileInputRef.current && fileInputRef.current.click()}
                 title="Change Profile Photo"
@@ -170,7 +168,7 @@ export default function Profile() {
                   <User size={46} className="profile-default-user-icon" />
                 )}
               </div>
-              <button 
+              <button
                 className="avatar-pencil-badge"
                 onClick={() => fileInputRef.current && fileInputRef.current.click()}
                 title="Upload Photo"
@@ -184,7 +182,7 @@ export default function Profile() {
             <div className="profile-user-texts">
               <div className="profile-greeting-row">
                 <h1 className="profile-greeting-name">Hello, {displayName}!</h1>
-                <button 
+                <button
                   className="profile-quick-edit-btn"
                   onClick={() => setShowEditProfileModal(true)}
                   title="Edit Profile"
@@ -193,70 +191,72 @@ export default function Profile() {
                 </button>
               </div>
               <p className="profile-greeting-sub">Let's cook something delicious today! 👨‍🍳</p>
-              <span className="profile-member-date">Member since: Oct 2026</span>
+              <span className="profile-member-date">
+                {userProfile?.dietaryPreference || 'Vegetarian'} &bull; Target: {userProfile?.dailyCalorieTarget || 2000} kcal/day
+              </span>
             </div>
           </div>
 
           {/* Right Salad Bowl Image */}
           <div className="profile-hero-decor">
-            <img 
-              src="/images/diet_salad.jpg" 
-              alt="Culinary Creation" 
-              className="profile-banner-salad-img" 
+            <img
+              src="/images/diet_salad.jpg"
+              alt="Culinary Creation"
+              className="profile-banner-salad-img"
             />
           </div>
         </div>
 
-        {/* Stats Row (4 Cards matching Image 4) */}
+        {/* Real Stats Row (No hardcoded fake counts) */}
         <div className="profile-stats-grid">
-          {/* Card 1: Favourites */}
+          {/* Card 1: Real Favourites */}
           <div className="profile-stat-box" onClick={() => navigate('/favorites')}>
             <div className="stat-circle stat-heart-circle">
               <Heart size={24} fill="#ef4444" color="#ef4444" />
             </div>
             <div className="stat-details">
-              <span className="stat-big-number">{favorites.length > 0 ? favorites.length : 12}</span>
+              <span className="stat-big-number">{realFavoriteDishes.length}</span>
               <span className="stat-sub-label">Favourites</span>
             </div>
           </div>
 
-          {/* Card 2: Cooked Recipes */}
-          <div className="profile-stat-box" onClick={() => navigate('/recipes?filter=cooked')}>
+          {/* Card 2: Real Cooked Recipes */}
+          <div className="profile-stat-box" onClick={() => navigate('/explore')}>
             <div className="stat-circle stat-chef-circle">
               <ChefHat size={24} className="text-forest-green" />
             </div>
             <div className="stat-details">
-              <span className="stat-big-number">{cookedRecipes.length > 0 ? cookedRecipes.length : 18}</span>
+              <span className="stat-big-number">{totalCookedCount}</span>
               <span className="stat-sub-label">Cooked Recipes</span>
             </div>
           </div>
 
-          {/* Card 3: Diet Plans */}
-          <div className="profile-stat-box" onClick={() => navigate('/meal-plan')}>
+          {/* Card 3: Real Diet Plans */}
+          <div className="profile-stat-box" onClick={() => navigate('/diet-plan')}>
             <div className="stat-circle stat-calendar-circle">
               <Calendar size={24} className="text-orange" />
             </div>
             <div className="stat-details">
-              <span className="stat-big-number">5</span>
-              <span className="stat-sub-label">Diet Plans</span>
+              <span className="stat-big-number">{dietPlansCount}</span>
+              <span className="stat-sub-label">Active / Custom Plans</span>
             </div>
           </div>
 
-          {/* Card 4: Your Rating */}
-          <div className="profile-stat-box">
+          {/* Card 4: Real Recent Actions */}
+          <div className="profile-stat-box" onClick={() => navigate('/recent-activity')}>
             <div className="stat-circle stat-star-circle">
-              <Star size={24} fill="#a855f7" color="#a855f7" />
+              <Activity size={24} color="#a855f7" />
             </div>
             <div className="stat-details">
-              <span className="stat-big-number">4.8</span>
-              <span className="stat-sub-label">Your Rating</span>
+              <span className="stat-big-number">{recentActivity.length}</span>
+              <span className="stat-sub-label">Recent Actions</span>
             </div>
           </div>
         </div>
 
-        {/* 2x2 Grid Section matching Image 4 */}
+        {/* 2x2 Grid Section */}
         <div className="profile-sections-grid">
-          {/* Box 1: Your Favourites */}
+          {/* Box 1: Your Favourites (Strictly synced with Favorites page) */}
           <div className="profile-section-card">
             <div className="section-card-header">
               <div className="header-title-left">
@@ -269,18 +269,25 @@ export default function Profile() {
               </Link>
             </div>
 
-            <div className="mini-cards-row">
-              {PROFILE_FAVOURITES.map((dish) => {
-                const isSaved = favorites.includes(dish.id) || dish.isFav;
-                return (
+            {realFavoriteDishes.length > 0 ? (
+              <div className="mini-cards-row">
+                {realFavoriteDishes.slice(0, 3).map((dish) => (
                   <div key={dish.id} className="profile-dish-mini-card">
                     <div className="dish-img-wrap">
-                      <img src={dish.image} alt={dish.title} className="dish-thumb" />
-                      <button 
-                        className={`mini-fav-btn ${isSaved ? 'active' : ''}`}
+                      <img
+                        src={dish.image || '/images/diet_salad.jpg'}
+                        alt={dish.title}
+                        className="dish-thumb"
+                        onError={(e) => {
+                          e.currentTarget.src = '/images/diet_salad.jpg';
+                        }}
+                      />
+                      <button
+                        className="mini-fav-btn active"
                         onClick={() => toggleFavorite(dish)}
+                        title="Remove from Favourites"
                       >
-                        <Heart size={14} fill={isSaved ? "#ef4444" : "none"} color={isSaved ? "#ef4444" : "#ffffff"} />
+                        <Heart size={14} fill="#ef4444" color="#ef4444" />
                       </button>
                     </div>
 
@@ -288,20 +295,33 @@ export default function Profile() {
                       <h4 className="dish-name">{dish.title}</h4>
                       <div className="dish-time">
                         <Clock size={13} className="text-green" />
-                        <span>{dish.time} mins</span>
+                        <span>{dish.time || 20} mins</span>
                       </div>
-                      <button 
+                      <button
                         className="btn-dish-action"
-                        onClick={() => navigate(`/recipes?q=${encodeURIComponent(dish.title)}`)}
+                        onClick={() => navigate(`/recipe/${dish.id}`)}
                       >
                         <span>View Recipe</span>
                         <ArrowRight size={13} />
                       </button>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="profile-empty-box">
+                <Heart size={26} className="text-muted" />
+                <p>No favourites saved yet. Heart any recipe while exploring to save it here.</p>
+                <button
+                  type="button"
+                  className="btn-profile-empty"
+                  onClick={() => navigate('/explore')}
+                >
+                  <Sparkles size={14} />
+                  <span>Explore Recipes</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Box 2: Frequently Cooked Recipes */}
@@ -311,86 +331,114 @@ export default function Profile() {
                 <ChefHat size={20} className="text-forest-green" />
                 <h3 className="section-heading">Frequently Cooked Recipes</h3>
               </div>
-              <Link to="/recipes?filter=cooked" className="view-all-link">
-                <span>View All</span>
+              <Link to="/explore" className="view-all-link">
+                <span>Explore</span>
                 <ArrowRight size={14} />
               </Link>
             </div>
 
-            <div className="mini-cards-row">
-              {FREQUENTLY_COOKED.map((dish) => (
-                <div key={dish.id} className="profile-dish-mini-card">
-                  <div className="dish-img-wrap">
-                    <img src={dish.image} alt={dish.title} className="dish-thumb" />
-                    <span className="cooked-count-badge">
-                      <Flame size={12} className="flame-icon" />
-                      <span>{dish.cookedCount} times</span>
-                    </span>
-                  </div>
-
-                  <div className="dish-mini-body">
-                    <h4 className="dish-name">{dish.title}</h4>
-                    <div className="dish-time">
-                      <Clock size={13} className="text-green" />
-                      <span>{dish.time} mins</span>
+            {topCookedDishes.length > 0 ? (
+              <div className="mini-cards-row">
+                {topCookedDishes.slice(0, 3).map((dish) => (
+                  <div key={dish.id} className="profile-dish-mini-card">
+                    <div className="dish-img-wrap">
+                      <img
+                        src={dish.image || '/images/diet_salad.jpg'}
+                        alt={dish.title}
+                        className="dish-thumb"
+                        onError={(e) => {
+                          e.currentTarget.src = '/images/diet_salad.jpg';
+                        }}
+                      />
+                      <span className="cooked-count-badge">
+                        <Flame size={12} className="flame-icon" />
+                        <span>{dish.count || 1}x</span>
+                      </span>
                     </div>
-                    <button 
-                      className="btn-dish-action"
-                      onClick={() => {
-                        markCooked(dish);
-                        navigate(`/recipes?q=${encodeURIComponent(dish.title)}`);
-                      }}
-                    >
-                      <span>Cook Again</span>
-                      <ArrowRight size={13} />
-                    </button>
+
+                    <div className="dish-mini-body">
+                      <h4 className="dish-name">{dish.title}</h4>
+                      <div className="dish-time">
+                        <Clock size={13} className="text-green" />
+                        <span>{dish.time || 20} mins</span>
+                      </div>
+                      <button
+                        className="btn-dish-action"
+                        onClick={() => {
+                          markCooked(dish);
+                          navigate(`/recipe/${dish.id}`);
+                        }}
+                      >
+                        <span>Cook Again</span>
+                        <ArrowRight size={13} />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="profile-empty-box">
+                <ChefHat size={26} className="text-muted" />
+                <p>No cooked recipes tracked yet. Open any recipe and start cooking to log it here.</p>
+                <button
+                  type="button"
+                  className="btn-profile-empty"
+                  onClick={() => navigate('/meal-planner')}
+                >
+                  <span>Open Meal Planner</span>
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* Box 3: Your Diet Plans */}
+          {/* Box 3: Your Diet Plans (Synced with active & custom Diet Plans) */}
           <div className="profile-section-card">
             <div className="section-card-header">
               <div className="header-title-left">
                 <Calendar size={20} className="text-forest-green" />
                 <h3 className="section-heading">Your Diet Plans</h3>
               </div>
-              <Link to="/meal-plan" className="view-all-link">
+              <Link to="/diet-plan" className="view-all-link">
                 <span>View All</span>
                 <ArrowRight size={14} />
               </Link>
             </div>
 
             <div className="diet-plans-list">
-              {/* Plan 1: Balanced Diet Plan */}
-              <div className="diet-plan-row" onClick={() => navigate('/meal-plan')}>
+              <div className="diet-plan-row" onClick={() => navigate('/diet-plan')}>
                 <div className="plan-left-icon green-leaf-bg">
-                  <span className="leaf-emoji">🍃</span>
+                  <span className="leaf-emoji">🥗</span>
                 </div>
                 <div className="plan-text-group">
-                  <h4 className="plan-row-title">Balanced Diet Plan</h4>
-                  <p className="plan-row-sub">Healthy. Tasty. Balanced.</p>
+                  <h4 className="plan-row-title">{activeDietPlan.name}</h4>
+                  <p className="plan-row-sub">
+                    {activeDietPlan.goal} &bull; {activeDietPlan.computedKcal || 1338} kcal/day
+                  </p>
                 </div>
                 <span className="badge-active-green">Active</span>
               </div>
 
-              {/* Plan 2: Weight Loss Plan */}
-              <div className="diet-plan-row" onClick={() => navigate('/meal-plan')}>
-                <div className="plan-left-icon orange-arm-bg">
-                  <Dumbbell size={20} className="text-orange" />
-                </div>
-                <div className="plan-text-group">
-                  <h4 className="plan-row-title">Weight Loss Plan</h4>
-                  <p className="plan-row-sub">Eat Smart. Stay Fit.</p>
-                </div>
-                <span className="badge-completed-gray">Completed</span>
-              </div>
+              {customDietPlans
+                .filter((p) => p.id !== activeDietPlan.id)
+                .slice(0, 1)
+                .map((plan) => (
+                  <div key={plan.id} className="diet-plan-row" onClick={() => navigate('/diet-plan')}>
+                    <div className="plan-left-icon orange-arm-bg">
+                      <span className="leaf-emoji">✨</span>
+                    </div>
+                    <div className="plan-text-group">
+                      <h4 className="plan-row-title">{plan.name}</h4>
+                      <p className="plan-row-sub">
+                        {plan.goal} &bull; {plan.computedKcal} kcal/day
+                      </p>
+                    </div>
+                    <span className="badge-completed-gray">Custom</span>
+                  </div>
+                ))}
             </div>
           </div>
 
-          {/* Box 4: Recent Activity */}
+          {/* Box 4: Recent Activity (Synced with FoodCraftContext) */}
           <div className="profile-section-card">
             <div className="section-card-header">
               <div className="header-title-left">
@@ -403,17 +451,24 @@ export default function Profile() {
               </Link>
             </div>
 
-            <div className="profile-activity-list">
-              {activityItems.map((item, idx) => (
-                <div key={idx} className="profile-act-row">
-                  <div className="act-dot" />
-                  <div className="act-texts">
-                    <span className="act-title">{item.title}</span>
+            {activityItems.length > 0 ? (
+              <div className="profile-activity-list">
+                {activityItems.map((item, idx) => (
+                  <div key={item.id || idx} className="profile-act-row">
+                    <div className="act-dot" />
+                    <div className="act-texts">
+                      <span className="act-title">{item.title}</span>
+                    </div>
+                    <span className="act-time">{item.meta || 'Recently'}</span>
                   </div>
-                  <span className="act-time">{item.meta || 'Recently'}</span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="profile-empty-box">
+                <Clock size={26} className="text-muted" />
+                <p>No recent activity recorded yet. Explore recipes or activate a diet plan.</p>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -421,20 +476,22 @@ export default function Profile() {
       {/* Edit Profile Modal */}
       {showEditProfileModal && (
         <div className="diet-modal-overlay" onClick={() => setShowEditProfileModal(false)}>
-          <div className="diet-modal-card modal-small" onClick={e => e.stopPropagation()}>
+          <div className="diet-modal-card modal-small" onClick={(e) => e.stopPropagation()}>
             <div className="diet-modal-header">
               <div>
                 <span className="modal-chip">Profile Settings</span>
                 <h2 className="diet-modal-title">Edit Your Profile</h2>
               </div>
-              <button className="diet-modal-close" onClick={() => setShowEditProfileModal(false)}><X size={20} /></button>
+              <button className="diet-modal-close" onClick={() => setShowEditProfileModal(false)}>
+                <X size={20} />
+              </button>
             </div>
 
             <form onSubmit={handleSaveProfile} className="diet-modal-form">
               <div className="form-group">
                 <label>Your Name</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
                   className="diet-form-input"
@@ -444,7 +501,7 @@ export default function Profile() {
 
               <div className="form-group">
                 <label>Dietary Preference</label>
-                <select 
+                <select
                   value={editPreference}
                   onChange={(e) => setEditPreference(e.target.value)}
                   className="diet-form-select"
@@ -458,8 +515,8 @@ export default function Profile() {
 
               <div className="form-group">
                 <label>Daily Calorie Target (kcal)</label>
-                <input 
-                  type="number" 
+                <input
+                  type="number"
                   value={editCalories}
                   onChange={(e) => setEditCalories(e.target.value)}
                   className="diet-form-input"
@@ -480,7 +537,10 @@ export default function Profile() {
       <ImageAdjustModal
         isOpen={adjustModalOpen}
         imageSrc={selectedRawImage}
-        onCancel={() => { setAdjustModalOpen(false); setSelectedRawImage(null); }}
+        onCancel={() => {
+          setAdjustModalOpen(false);
+          setSelectedRawImage(null);
+        }}
         onApply={handleApplyCroppedAvatar}
       />
     </div>

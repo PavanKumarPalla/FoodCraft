@@ -36,6 +36,16 @@ export function FoodCraftProvider({ children }) {
     return [];
   });
 
+  // Cache metadata for favorited recipes (especially dynamic RecipeNLG results)
+  const [favoriteItems, setFavoriteItems] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodcraft_favorite_items');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
   const [cookedRecipes, setCookedRecipes] = useState(() => {
     const saved = localStorage.getItem('foodcraft_cooked_recipes');
     return saved ? JSON.parse(saved) : [];
@@ -147,6 +157,12 @@ export function FoodCraftProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('foodcraft_favorites', JSON.stringify(favorites));
   }, [favorites]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('foodcraft_favorite_items', JSON.stringify(favoriteItems));
+    } catch {}
+  }, [favoriteItems]);
 
   useEffect(() => {
     localStorage.setItem('foodcraft_cooked_recipes', JSON.stringify(cookedRecipes));
@@ -425,6 +441,26 @@ export function FoodCraftProvider({ children }) {
         ? prev.filter(id => id !== recipeId)
         : [...prev, recipeId];
 
+      if (!isFav && isObj) {
+        setFavoriteItems(metaPrev => ({
+          ...metaPrev,
+          [recipeId]: {
+            id: recipeId,
+            title: recipeTitle || 'Saved Recipe',
+            time: recipeOrId.time || 20,
+            calories: recipeOrId.calories || 0,
+            cuisine: recipeOrId.cuisine || '',
+            image: recipeImg || '/images/diet_salad.jpg',
+          }
+        }));
+      } else if (isFav) {
+        setFavoriteItems(metaPrev => {
+          const copy = { ...metaPrev };
+          delete copy[recipeId];
+          return copy;
+        });
+      }
+
       if (!isFav && recipeTitle) {
         logActivity({
           type: 'favorite',
@@ -533,6 +569,7 @@ export function FoodCraftProvider({ children }) {
       recipes,
       setRecipes,
       favorites,
+      favoriteItems,
       isFavorite,
       toggleFavorite,
       cookedRecipes,

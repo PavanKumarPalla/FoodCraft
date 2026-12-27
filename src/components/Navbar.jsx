@@ -1,9 +1,9 @@
 // src/components/Navbar.jsx
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { 
   Heart, Search, ChefHat, Calendar, Camera, Menu, Utensils, 
-  Bell, User, Compass, X, Sparkles
+  User, Compass, Sparkles
 } from 'lucide-react';
 import { useFoodCraft } from '../context/FoodCraftContext';
 import './Navbar.css';
@@ -20,19 +20,6 @@ export default function Navbar() {
     toggleSidebar 
   } = useFoodCraft();
   const navigate = useNavigate();
-  const [showNotif, setShowNotif] = useState(false);
-  const notifRef = useRef(null);
-
-  // Close notifications dropdown on outside click
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (notifRef.current && !notifRef.current.contains(event.target)) {
-        setShowNotif(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -114,7 +101,7 @@ export default function Navbar() {
           />
         </form>
 
-        {/* Right Actions: Favorites, Notifications & Profile / Sign In */}
+        {/* Right Actions: Favorites & Profile / Sign In */}
         <div className="navbar-actions">
           {/* Saved Favorites */}
           <Link 
@@ -128,49 +115,6 @@ export default function Navbar() {
               <span className="counter-bubble">{favorites.length}</span>
             )}
           </Link>
-
-          {/* Notifications Dropdown */}
-          <div className="notif-wrapper" ref={notifRef}>
-            <button 
-              type="button"
-              className="action-btn notif-btn"
-              title="Notifications"
-              onClick={() => setShowNotif(!showNotif)}
-              id="nav-notif-btn"
-              aria-label="View notifications"
-            >
-              <Bell size={19} />
-              <span className="notif-counter-bubble">2</span>
-            </button>
-
-            {showNotif && (
-              <div className="nav-notif-dropdown">
-                <div className="notif-dropdown-header">
-                  <div className="notif-heading-group">
-                    <Bell size={15} className="text-leaf" />
-                    <span className="notif-heading">Notifications</span>
-                  </div>
-                  <span className="notif-count-badge">2 New</span>
-                </div>
-                <div className="notif-items-list">
-                  <div className="notif-dropdown-item">
-                    <span className="notif-dot"></span>
-                    <div className="notif-item-body">
-                      <p className="notif-item-title">Daily Meal Planner Ready</p>
-                      <p className="notif-item-sub">Choose your custom morning, afternoon, and night recipes from verified culinary data.</p>
-                    </div>
-                  </div>
-                  <div className="notif-dropdown-item">
-                    <span className="notif-dot"></span>
-                    <div className="notif-item-body">
-                      <p className="notif-item-title">YOLOv8 Ingredient Detection</p>
-                      <p className="notif-item-sub">Upload or photograph your fridge items for instant recipe recommendations.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
 
           {/* User Profile Chip / Sign In Button */}
           {isLoggedIn ? (

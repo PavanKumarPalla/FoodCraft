@@ -242,7 +242,7 @@
   box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
 }
 
-/* ── Right Actions: Favorites, Notifications, User Chip ── */
+/* ── Right Actions: Favorites & User Chip ── */
 .navbar-actions {
   display: flex;
   align-items: center;
@@ -297,139 +297,9 @@
   border: 2px solid #ffffff;
 }
 
-.notif-counter-bubble {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  background: #ef4444;
-  color: #ffffff;
-  font-size: 0.68rem;
-  font-weight: 800;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #ffffff;
-}
-
 .text-heart-active {
   color: #ef4444;
   fill: #ef4444;
-}
-
-/* Notifications Dropdown */
-.notif-wrapper {
-  position: relative;
-}
-
-.nav-notif-dropdown {
-  position: absolute;
-  top: calc(100% + 12px);
-  right: 0;
-  width: 310px;
-  background: #ffffff;
-  border: 1.5px solid #e2ebd8;
-  border-radius: 18px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  padding: 1rem;
-  z-index: 1000;
-  animation: notifFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes notifFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.notif-dropdown-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid #f1f5f9;
-  margin-bottom: 0.75rem;
-}
-
-.notif-heading-group {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.notif-heading {
-  font-size: 0.9rem;
-  font-weight: 800;
-  color: #0f172a;
-}
-
-.text-leaf {
-  color: #16a34a;
-}
-
-.notif-count-badge {
-  font-size: 0.7rem;
-  font-weight: 800;
-  background: #dcfce7;
-  color: #15803d;
-  padding: 0.15rem 0.5rem;
-  border-radius: 12px;
-}
-
-.notif-items-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.notif-dropdown-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.5rem;
-  border-radius: 12px;
-  background: #f8fafc;
-  transition: all 0.2s ease;
-}
-
-.notif-dropdown-item:hover {
-  background: #f0fdf4;
-}
-
-.notif-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #16a34a;
-  margin-top: 5px;
-  flex-shrink: 0;
-}
-
-.notif-item-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.notif-item-title {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0;
-}
-
-.notif-item-sub {
-  font-size: 0.75rem;
-  color: #64748b;
-  margin: 0;
-  line-height: 1.35;
 }
 
 /* Profile Chip */

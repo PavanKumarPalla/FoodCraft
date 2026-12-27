@@ -1,86 +1,45 @@
 // src/pages/Favorites.jsx
 import React, { useState, useMemo } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { 
-  Heart, 
-  Search, 
-  Clock, 
-  ArrowRight, 
-  Bell, 
-  User, 
+import { useNavigate } from 'react-router-dom';
+import {
+  Heart,
+  Search,
+  Clock,
+  ArrowRight,
   UtensilsCrossed,
   Sparkles,
-  Menu
 } from 'lucide-react';
 import { useFoodCraft } from '../context/FoodCraftContext';
 import './Favorites.css';
 
-// Curated popular items matching the referral design
-const POPULAR_SUGGESTIONS = [
-  {
-    id: "rcp-pasta-creamy",
-    title: "Creamy Tomato Pasta",
-    time: 25,
-    calories: 420,
-    cuisine: "Italian",
-    image: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=700&q=80",
-    description: "Al dente pasta tossed in rich sun-ripened creamy tomato herb sauce."
-  },
-  {
-    id: "rcp-rice-fried",
-    title: "Veg Fried Rice",
-    time: 20,
-    calories: 360,
-    cuisine: "Asian",
-    image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=700&q=80",
-    description: "Fluffy wok-tossed basmati rice with crunchy garden vegetables and light sesame seasoning."
-  },
-  {
-    id: "rcp-omelette-veg",
-    title: "Vegetable Omelette",
-    time: 15,
-    calories: 280,
-    cuisine: "Continental",
-    image: "https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=700&q=80",
-    description: "Fluffy golden herb omelette folded with bell peppers, spinach, and diced tomatoes."
-  },
-  {
-    id: "rcp-salad-quinoa",
-    title: "Quinoa Salad Bowl",
-    time: 20,
-    calories: 340,
-    cuisine: "Mediterranean",
-    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=80",
-    description: "Nutritious roasted quinoa, ripe avocados, cherry tomatoes, and zesty lemon dressing."
-  }
-];
-
 export default function Favorites() {
-  const { 
-    recipes, 
-    favorites, 
-    toggleFavorite, 
-    currentUser, 
-    userProfile,
-    isSidebarOpen,
-    toggleSidebar
+  const {
+    recipes,
+    favorites,
+    favoriteItems,
+    toggleFavorite,
   } = useFoodCraft();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('Recently Added');
 
-  // Find user's favorite recipe objects
+  // Resolve only the user's real saved favorites (from local catalog + saved dynamic recipe metadata)
   const userFavoriteList = useMemo(() => {
-    // Combine context recipes with popular suggestions
-    const allKnown = [...recipes];
-    POPULAR_SUGGESTIONS.forEach(p => {
-      if (!allKnown.some(k => k.id === p.id)) {
-        allKnown.push(p);
-      }
+    const byId = new Map();
+    recipes.forEach((r) => {
+      if (r && r.id) byId.set(r.id, r);
     });
-
-    return allKnown.filter(r => favorites.includes(r.id));
-  }, [recipes, favorites]);
+    if (favoriteItems && typeof favoriteItems === 'object') {
+      Object.values(favoriteItems).forEach((item) => {
+        if (item && item.id && !byId.has(item.id)) {
+          byId.set(item.id, item);
+        }
+      });
+    }
+    return favorites
+      .map((id) => byId.get(id))
+      .filter(Boolean);
+  }, [recipes, favorites, favoriteItems]);
 
   // Filter & sort
   const displayedFavorites = useMemo(() => {
@@ -88,9 +47,10 @@ export default function Favorites() {
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
-      list = list.filter(r => 
-        (r.title && r.title.toLowerCase().includes(q)) ||
-        (r.cuisine && r.cuisine.toLowerCase().includes(q))
+      list = list.filter(
+        (r) =>
+          (r.title && r.title.toLowerCase().includes(q)) ||
+          (r.cuisine && r.cuisine.toLowerCase().includes(q))
       );
     }
 
@@ -104,8 +64,6 @@ export default function Favorites() {
 
     return list;
   }, [userFavoriteList, searchQuery, sortBy]);
-
-  const displayName = currentUser?.name || userProfile?.name || 'User';
 
   return (
     <div className="referral-page-layout favorites-page-container">
@@ -165,15 +123,17 @@ export default function Favorites() {
             {displayedFavorites.map((recipe) => (
               <div key={recipe.id} className="fav-recipe-card">
                 <div className="fav-card-image-wrap">
-                  <img 
-                    src={recipe.image || "/images/diet_salad.jpg"} 
-                    alt={recipe.title} 
+                  <img
+                    src={recipe.image || '/images/diet_salad.jpg'}
+                    alt={recipe.title}
                     className="fav-card-image"
                     loading="lazy"
-                    onError={(e) => { e.currentTarget.src = "/images/diet_salad.jpg"; }}
+                    onError={(e) => {
+                      e.currentTarget.src = '/images/diet_salad.jpg';
+                    }}
                   />
                   {/* Heart Action Button */}
-                  <button 
+                  <button
                     className="fav-card-heart-btn active"
                     onClick={() => toggleFavorite(recipe)}
                     title="Remove from Favourites"
@@ -190,7 +150,7 @@ export default function Favorites() {
                     <span>{recipe.time || 20} mins</span>
                   </div>
 
-                  <button 
+                  <button
                     className="fav-card-action-btn"
                     onClick={() => navigate(`/recipe/${recipe.id}`)}
                   >
@@ -208,15 +168,15 @@ export default function Favorites() {
                 <Heart size={44} className="text-heart-empty" />
               </div>
               <h2 className="empty-title">
-                {searchQuery ? `No saved recipes match "${searchQuery}"` : "No favourites added yet!"}
+                {searchQuery ? `No saved recipes match "${searchQuery}"` : 'No favourites added yet!'}
               </h2>
               <p className="empty-desc">
                 {searchQuery
-                  ? "Try searching for a different keyword or check your spelling."
-                  : "Start exploring our 2.2M+ RecipeNLG collection or save popular recipes below with one tap!"}
+                  ? 'Try searching for a different keyword or check your spelling.'
+                  : 'Start exploring our 2.2M+ RecipeNLG collection and tap the heart icon on any recipe to save it here!'}
               </p>
               {!searchQuery && (
-                <button 
+                <button
                   className="btn-explore-green"
                   onClick={() => navigate('/explore')}
                 >
@@ -224,56 +184,6 @@ export default function Favorites() {
                   <span>Explore 2.2M+ Recipes</span>
                 </button>
               )}
-            </div>
-
-            {/* Popular Suggested Recipes to Quick-Favorite */}
-            <div className="fav-suggestions-section">
-              <div className="section-header-tag">
-                <Sparkles size={18} className="text-green" />
-                <h3>Popular Recipes You Might Love</h3>
-              </div>
-
-              <div className="fav-recipes-grid">
-                {POPULAR_SUGGESTIONS.map((recipe) => {
-                  const isSaved = favorites.includes(recipe.id);
-                  return (
-                    <div key={recipe.id} className="fav-recipe-card">
-                      <div className="fav-card-image-wrap">
-                        <img 
-                          src={recipe.image} 
-                          alt={recipe.title} 
-                          className="fav-card-image"
-                          loading="lazy"
-                        />
-                        <button 
-                          className={`fav-card-heart-btn ${isSaved ? 'active' : ''}`}
-                          onClick={() => toggleFavorite(recipe)}
-                          title={isSaved ? "Saved to Favourites" : "Save to Favourites"}
-                          aria-label="Toggle favourite"
-                        >
-                          <Heart size={18} fill={isSaved ? "#ef4444" : "none"} color={isSaved ? "#ef4444" : "#64748b"} />
-                        </button>
-                      </div>
-
-                      <div className="fav-card-body">
-                        <h3 className="fav-card-title">{recipe.title}</h3>
-                        <div className="fav-card-meta">
-                          <Clock size={16} className="clock-icon" />
-                          <span>{recipe.time} mins</span>
-                        </div>
-
-                        <button 
-                          className="fav-card-action-btn"
-                          onClick={() => navigate(`/recipe/${recipe.id}`)}
-                        >
-                          <span>View Recipe</span>
-                          <ArrowRight size={16} />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
             </div>
           </div>
         )}

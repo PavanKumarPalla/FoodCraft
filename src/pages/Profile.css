@@ -519,6 +519,48 @@
   white-space: nowrap;
 }
 
+.profile-empty-box {
+  flex: 1;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.55rem;
+  padding: 1.25rem;
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 16px;
+  color: #64748b;
+  font-size: 0.88rem;
+}
+
+.profile-empty-box p {
+  margin: 0;
+  max-width: 280px;
+  line-height: 1.45;
+}
+
+.btn-profile-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.2rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: #15803d;
+  color: #ffffff;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-profile-empty:hover {
+  background: #166534;
+}
+
 /* Header Avatar in referral top bar */
 .header-avatar-img {
   width: 100%;
