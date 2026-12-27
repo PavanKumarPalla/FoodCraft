@@ -619,6 +619,11 @@
   transform: translateY(-2px);
 }
 
+.curated-diet-recipes-section,
+.diet-catalog-section {
+  scroll-margin-top: 90px;
+}
+
 /* Section Headers & Filter Tabs */
 .section-header-row {
   display: flex;
@@ -1005,6 +1010,15 @@
   flex-wrap: wrap;
   gap: 0.32rem;
   margin-bottom: 0.45rem;
+}
+
+.recipe-goal-badge {
+  font-size: 0.69rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #166534 0%, #16a34a 100%);
+  color: #ffffff;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
 }
 
 .recipe-tag-pill {

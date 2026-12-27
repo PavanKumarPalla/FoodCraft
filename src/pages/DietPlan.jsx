@@ -25,6 +25,7 @@ import {
   DIET_RECIPES_CATALOG,
   atwaterKcal,
   computeCustomMacros,
+  getGoalMatchedRecipes,
 } from '../data/dietPlanRecipes';
 import {
   fetchAndCacheImage,
@@ -142,6 +143,7 @@ export default function DietPlan() {
   const [activeRecipeModal, setActiveRecipeModal] = useState(null);
   const [showSuccessToast, setShowSuccessToast] = useState(null);
   const [dietFilterTab, setDietFilterTab] = useState('All');
+  const [recipeMealFilter, setRecipeMealFilter] = useState('All');
 
   // Form states for Create Plan
   const [newPlanName, setNewPlanName] = useState('');
@@ -167,22 +169,16 @@ export default function DietPlan() {
     });
   }, [allPlans, dietFilterTab]);
 
-  // Dynamically match curated recipes to the active plan
-  const matchedRecipes = useMemo(() => {
-    const byPlanId = DIET_RECIPES_CATALOG.filter((r) => r.plans.includes(activePlan.id));
-    if (byPlanId.length > 0) return byPlanId.slice(0, 4);
+  // Deterministically match recipes strictly to the user's active Goal & Diet Preference (no randomness)
+  const allGoalMatchedRecipes = useMemo(
+    () => getGoalMatchedRecipes(activePlan, 'All'),
+    [activePlan]
+  );
 
-    // Custom plan smart matching by diet preference
-    const dietLower = String(activePlan.diet || '').toLowerCase();
-    const byDiet = DIET_RECIPES_CATALOG.filter((r) => {
-      if (dietLower.includes('veg')) return r.dietType === 'veg';
-      if (dietLower.includes('keto')) return r.tags.some((t) => t.toLowerCase().includes('keto') || t.toLowerCase().includes('low carb'));
-      if (dietLower.includes('protein')) return parseInt(r.protein, 10) >= 20;
-      if (dietLower.includes('diabetic')) return r.tags.some((t) => t.toLowerCase().includes('low gi') || t.toLowerCase().includes('diabetic'));
-      return true;
-    });
-    return (byDiet.length > 0 ? byDiet : DIET_RECIPES_CATALOG).slice(0, 4);
-  }, [activePlan]);
+  const matchedRecipes = useMemo(
+    () => getGoalMatchedRecipes(activePlan, recipeMealFilter),
+    [activePlan, recipeMealFilter]
+  );
 
   // Preload curated recipe images into CacheStorage/memory once
   useEffect(() => {
@@ -202,11 +198,12 @@ export default function DietPlan() {
 
   const handleSelectPlan = (plan) => {
     setActivePlan(plan);
+    setRecipeMealFilter('All');
     try {
       localStorage.setItem('foodcraft_active_diet_plan', JSON.stringify(plan));
     } catch {}
 
-    showToast(`Activated "${plan.name}" (${plan.computedKcal} kcal calculated)!`);
+    showToast(`Activated "${plan.name}" — recipes tailored for ${plan.goal}!`);
 
     if (logActivity) {
       logActivity({
@@ -300,6 +297,7 @@ export default function DietPlan() {
     e.preventDefault();
     const updated = { ...activePlan, goal: newPlanGoal };
     setActivePlan(updated);
+    setRecipeMealFilter('All');
     if (updated.isCustom) {
       setCustomPlans((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
     }
@@ -307,7 +305,7 @@ export default function DietPlan() {
       localStorage.setItem('foodcraft_active_diet_plan', JSON.stringify(updated));
     } catch {}
     setShowGoalModal(false);
-    showToast(`Updated diet goal to ${newPlanGoal}!`);
+    showToast(`Updated diet goal to ${newPlanGoal} — recipes tailored for your goal!`);
   };
 
   const activeKcalTarget =
@@ -546,7 +544,72 @@ export default function DietPlan() {
           </Link>
         </div>
 
-        {/* Curated Diet Plans Catalog */}
+        {/* Goal-Matched Diet Recipes (Placed First & Kept Entirely On-Page) */}
+        <div className="curated-diet-recipes-section" id="diet-recipes-section">
+          <div className="section-header-row">
+            <div>
+              <h2 className="section-title">
+                Recipes for Your Goal: {activePlan.goal}
+              </h2>
+              <p className="section-subtitle">
+                Tailored to <strong>{activePlan.name}</strong> ({activePlan.diet}) &mdash; click any dish to view full ingredients &amp; preparation steps right here
+              </p>
+            </div>
+
+            <div className="diet-filter-tabs" role="tablist">
+              {['All', 'Breakfast', 'Lunch', 'Dinner'].map((mealTab) => {
+                const count =
+                  mealTab === 'All'
+                    ? allGoalMatchedRecipes.length
+                    : allGoalMatchedRecipes.filter((r) => r.mealType === mealTab).length;
+                if (mealTab !== 'All' && count === 0) return null;
+                return (
+                  <button
+                    key={mealTab}
+                    type="button"
+                    className={`diet-filter-pill ${recipeMealFilter === mealTab ? 'active' : ''}`}
+                    onClick={() => setRecipeMealFilter(mealTab)}
+                  >
+                    {mealTab} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="diet-recipes-grid">
+            {matchedRecipes.map((r) => (
+              <div
+                key={r.id}
+                className="diet-recipe-card"
+                onClick={() => setActiveRecipeModal(r)}
+              >
+                <div className="recipe-card-img-wrap">
+                  <CachedDietImage src={r.image} alt={r.title} className="recipe-card-img" />
+                  <span className="recipe-cal-badge">{r.calories} kcal</span>
+                  <span className="recipe-slot-pill">{r.mealType}</span>
+                </div>
+                <div className="recipe-card-content">
+                  <div className="recipe-meta-tags">
+                    <span className="recipe-goal-badge">{r.goalMatchLabel}</span>
+                    {r.tags.slice(0, 2).map((t) => (
+                      <span key={t} className="recipe-tag-pill">{t}</span>
+                    ))}
+                  </div>
+                  <h4 className="recipe-card-title">{r.title}</h4>
+                  <p className="recipe-card-sub">{r.subtitle}</p>
+                  <div className="recipe-card-specs">
+                    <span><Clock size={14} /> {r.time}m</span>
+                    <span><Dumbbell size={14} /> {r.protein} Prot</span>
+                    <span className="view-steps-cta">Steps &rarr;</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Explore Scientific Diet Plans (Moved Last) */}
         <div className="diet-catalog-section" id="diet-catalog-section">
           <div className="section-header-row">
             <div>
@@ -665,55 +728,6 @@ export default function DietPlan() {
                 </div>
               );
             })}
-          </div>
-        </div>
-
-        {/* Curated Diet Recipes Tailored to Active Plan */}
-        <div className="curated-diet-recipes-section">
-          <div className="section-header-row">
-            <div>
-              <h2 className="section-title">Curated Recipes For {activePlan.name}</h2>
-              <p className="section-subtitle">
-                Matched to your {activePlan.diet} preference — click any dish for full ingredients &amp; preparation steps
-              </p>
-            </div>
-            <Link
-              to={`/recipes?${activePlan.filterQuery || 'filterKey=dietType&filterVal=veg'}`}
-              className="view-all-recipes-link"
-            >
-              <span>View More Recipes</span>
-              <ArrowRight size={15} />
-            </Link>
-          </div>
-
-          <div className="diet-recipes-grid">
-            {matchedRecipes.map((r) => (
-              <div
-                key={r.id}
-                className="diet-recipe-card"
-                onClick={() => setActiveRecipeModal(r)}
-              >
-                <div className="recipe-card-img-wrap">
-                  <CachedDietImage src={r.image} alt={r.title} className="recipe-card-img" />
-                  <span className="recipe-cal-badge">{r.calories} kcal</span>
-                  <span className="recipe-slot-pill">{r.mealType}</span>
-                </div>
-                <div className="recipe-card-content">
-                  <div className="recipe-meta-tags">
-                    {r.tags.map((t) => (
-                      <span key={t} className="recipe-tag-pill">{t}</span>
-                    ))}
-                  </div>
-                  <h4 className="recipe-card-title">{r.title}</h4>
-                  <p className="recipe-card-sub">{r.subtitle}</p>
-                  <div className="recipe-card-specs">
-                    <span><Clock size={14} /> {r.time}m</span>
-                    <span><Dumbbell size={14} /> {r.protein} Prot</span>
-                    <span className="view-steps-cta">Steps &rarr;</span>
-                  </div>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </div>

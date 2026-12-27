@@ -58,8 +58,7 @@ export const PREBUILT_DIET_PLANS = [
     computedKcal: atwaterKcal(85, 155, 42), // 1338 kcal
     badge: 'Most Popular',
     color: '#15803d',
-    filterQuery: 'filterKey=healthTags&filterVal=Low%20Sugar',
-    recommendedFoods: ['Quinoa Salads', 'Moong Dal Pesarattu', 'Steamed Idli', 'Oats Khichdi', 'Tofu / Paneer'],
+    recommendedFoods: ['Quinoa Salads', 'Moong Dal Pesarattu', 'Steamed Idli', 'Oats & Rava Upma', 'Palak Paneer'],
     avoidFoods: ['Refined Flour', 'Sugary Drinks', 'Deep Fried Snacks'],
   },
   {
@@ -75,8 +74,7 @@ export const PREBUILT_DIET_PLANS = [
     computedKcal: atwaterKcal(155, 275, 72), // 2368 kcal
     badge: 'Athletic Focus',
     color: '#7c3aed',
-    filterQuery: 'filterKey=healthTags&filterVal=Protein',
-    recommendedFoods: ['Grilled Chicken', 'Egg Roast & Bhurji', 'Paneer Tikka', 'Rajma Chawal', 'Greek Yogurt'],
+    recommendedFoods: ['Chicken Masala', 'Egg Roast & Bhurji', 'Paneer Tikka', 'Rajma Chawal', 'Dal Makhani'],
     avoidFoods: ['Trans Fats', 'Excessive Sodium', 'Empty Calorie Sweets'],
   },
   {
@@ -92,8 +90,7 @@ export const PREBUILT_DIET_PLANS = [
     computedKcal: atwaterKcal(94, 25, 132), // 1664 kcal
     badge: 'Low Carb',
     color: '#ea580c',
-    filterQuery: 'filterKey=healthTags&filterVal=Keto',
-    recommendedFoods: ['Paneer Butter Roast', 'Egg Bhurji', 'Palak Paneer', 'Ghee & Olive Oil', 'Fish Curry'],
+    recommendedFoods: ['Palak Paneer', 'Egg Bhurji', 'Paneer Makhani', 'Eggplant Roast', 'Fish Curry'],
     avoidFoods: ['White Rice & Wheat', 'Potatoes & Root Veg', 'Sugar & Sweet Fruits'],
   },
   {
@@ -109,8 +106,7 @@ export const PREBUILT_DIET_PLANS = [
     computedKcal: atwaterKcal(85, 240, 64), // 1876 kcal
     badge: 'Plant-Powered',
     color: '#16a34a',
-    filterQuery: 'filterKey=dietType&filterVal=veg',
-    recommendedFoods: ['Toor & Chana Dal', 'Sambar Rice', 'Pesarattu', 'Seasonal Veggies', 'Curd & Nuts'],
+    recommendedFoods: ['Sambar Rice', 'Toor & Chana Dal', 'Pesarattu', 'Whole Wheat Chapati', 'Curd & Nuts'],
     avoidFoods: ['Ultra-Processed Foods', 'Artificial Preservatives'],
   },
   {
@@ -126,8 +122,7 @@ export const PREBUILT_DIET_PLANS = [
     computedKcal: atwaterKcal(90, 165, 54), // 1506 kcal
     badge: 'Metabolic Care',
     color: '#0284c7',
-    filterQuery: 'filterKey=healthTags&filterVal=Low%20Sugar',
-    recommendedFoods: ['Ragi Sangati', 'Whole Moong Pesarattu', 'Sundal Chickpeas', 'Kanda Poha', 'Lentil Soups'],
+    recommendedFoods: ['Ragi Sangati', 'Whole Moong Pesarattu', 'Palak Paneer', 'Kanda Poha', 'Lentil Soups'],
     avoidFoods: ['White Sugar', 'Sweetened Drinks', 'Bakery Goods'],
   },
   {
@@ -135,7 +130,7 @@ export const PREBUILT_DIET_PLANS = [
     name: 'Mediterranean Heart Health',
     tagline: 'Monounsaturated fats, legumes, and antioxidants for longevity',
     calories: '1900 – 2100 kcal/day',
-    goal: 'Cardiovascular Health',
+    goal: 'Heart Health',
     diet: 'Mediterranean',
     protein: '96g',
     carbs: '225g',
@@ -143,8 +138,7 @@ export const PREBUILT_DIET_PLANS = [
     computedKcal: atwaterKcal(96, 225, 78), // 1986 kcal
     badge: 'Heart Healthy',
     color: '#0d9488',
-    filterQuery: 'filterKey=healthTags&filterVal=Low%20Salt',
-    recommendedFoods: ['Quinoa Bowls', 'Grilled Fish Curry', 'Chickpea Sundal', 'Olive Oil & Tomatoes', 'Walnuts'],
+    recommendedFoods: ['Quinoa Bowls', 'Coastal Fish Curry', 'Sambar Lentils', 'Olive Oil & Tomatoes', 'Walnuts'],
     avoidFoods: ['Processed Meats', 'Refined Oils', 'Excess Salt'],
   },
 ];
@@ -153,6 +147,9 @@ function makeRecipe(cfg) {
   const calories = atwaterKcal(cfg.p, cfg.c, cfg.f);
   return {
     ...cfg,
+    p: cfg.p,
+    c: cfg.c,
+    f: cfg.f,
     calories,
     protein: `${cfg.p}g`,
     carbs: `${cfg.c}g`,
@@ -171,8 +168,10 @@ export const DIET_RECIPES_CATALOG = [
     f: 11,
     time: 20,
     dietType: 'veg',
+    isVegan: true,
     mealType: 'Lunch',
     image: '/images/diet_salad.jpg',
+    goals: ['Weight Loss', 'Heart Health', 'Cardiovascular Health', 'Balanced Health', 'Blood Sugar Control'],
     plans: ['plan-weight-loss', 'plan-balanced-veg', 'plan-diabetic', 'plan-mediterranean'],
     tags: ['High Fiber', 'Low GI', 'Weight Loss'],
     ingredients: [
@@ -198,8 +197,10 @@ export const DIET_RECIPES_CATALOG = [
     f: 8,
     time: 20,
     dietType: 'veg',
+    isVegan: true,
     mealType: 'Breakfast',
     image: hfImg('pesarattu.jpg'),
+    goals: ['Weight Loss', 'Blood Sugar Control', 'Balanced Health', 'Athletic Endurance'],
     plans: ['plan-weight-loss', 'plan-balanced-veg', 'plan-diabetic'],
     tags: ['Low GI', 'Plant Protein', 'Weight Loss'],
     ingredients: [
@@ -224,15 +225,17 @@ export const DIET_RECIPES_CATALOG = [
     f: 6,
     time: 25,
     dietType: 'veg',
+    isVegan: true,
     mealType: 'Lunch',
     image: hfImg('ragi_sankati.jpg'),
+    goals: ['Blood Sugar Control', 'Weight Loss', 'Balanced Health', 'Heart Health', 'Athletic Endurance'],
     plans: ['plan-diabetic', 'plan-balanced-veg', 'plan-weight-loss'],
     tags: ['Diabetic Safe', 'High Calcium', 'Low Fat'],
     ingredients: [
       { name: 'Ragi Flour (Finger Millet)', amount: '3/4 cup' },
       { name: 'Brown / Hand-Pounded Rice', amount: '1/3 cup' },
       { name: 'Toor Dal Vegetable Sambar', amount: '1 cup' },
-      { name: 'Ghee (optional finish)', amount: '1/2 tsp' },
+      { name: 'Ghee or Sesame Oil (optional)', amount: '1/2 tsp' },
     ],
     instructions: [
       'Cook brown rice in 3.5 cups salted water until very soft with starchy liquid remaining.',
@@ -249,12 +252,14 @@ export const DIET_RECIPES_CATALOG = [
     f: 24,
     time: 25,
     dietType: 'veg',
+    isVegan: false,
     mealType: 'Dinner',
     image: hfImg('paneer_curry.jpg'),
+    goals: ['Muscle Gain', 'Fat Loss & Energy', 'Balanced Health'],
     plans: ['plan-muscle-gain', 'plan-keto', 'plan-balanced-veg'],
-    tags: ['High Protein', 'Muscle Gain', 'Keto'],
+    tags: ['32g Protein', 'Muscle Gain', 'Vegetarian'],
     ingredients: [
-      { name: 'Low-Fat / Fresh Paneer Cubes', amount: '200g' },
+      { name: 'Fresh / Low-Fat Paneer Cubes', amount: '200g' },
       { name: 'Ripe Tomatoes & Soaked Cashews', amount: '3 tomatoes, 8 cashews' },
       { name: 'Ginger-Garlic Paste & Kasuri Methi', amount: '1 tbsp, 1 tsp' },
       { name: 'Butter / Ghee', amount: '1 tbsp' },
@@ -274,8 +279,10 @@ export const DIET_RECIPES_CATALOG = [
     f: 14,
     time: 30,
     dietType: 'non-veg',
+    isVegan: false,
     mealType: 'Lunch',
     image: hfImg('chicken_curry.jpg'),
+    goals: ['Muscle Gain', 'Athletic Endurance'],
     plans: ['plan-muscle-gain'],
     tags: ['44g Protein', 'Muscle Recovery', 'Post-Workout'],
     ingredients: [
@@ -291,16 +298,45 @@ export const DIET_RECIPES_CATALOG = [
     ],
   }),
   makeRecipe({
+    id: 'diet-chicken-endurance',
+    title: 'Lean Chicken & Aromatic Rice Endurance Bowl',
+    subtitle: 'High-protein chicken paired with slow-release spiced rice for training glycogen recovery',
+    p: 38,
+    c: 54,
+    f: 12,
+    time: 35,
+    dietType: 'non-veg',
+    isVegan: false,
+    mealType: 'Dinner',
+    image: hfImg('chicken_biryani.jpg'),
+    goals: ['Muscle Gain', 'Athletic Endurance'],
+    plans: ['plan-muscle-gain'],
+    tags: ['38g Protein', 'Endurance Fuel', 'High Energy'],
+    ingredients: [
+      { name: 'Skinless Chicken Cuts', amount: '220g' },
+      { name: 'Aged Basmati Rice', amount: '1 cup cooked' },
+      { name: 'Greek Yogurt / Curd Marinade', amount: '3 tbsp' },
+      { name: 'Whole Spices, Mint & Coriander', amount: '2 tsp blend' },
+    ],
+    instructions: [
+      'Marinate chicken in spiced yogurt, ginger-garlic, and chopped mint for 20 minutes.',
+      'Parboil basmati rice to 80% doneness with bay leaf and cardamom.',
+      'Layer spiced chicken and rice in a heavy pot, seal tightly, and steam on low heat for 18 minutes.',
+    ],
+  }),
+  makeRecipe({
     id: 'diet-palak-paneer-keto',
     title: 'Keto Creamy Palak Paneer Skillet',
-    subtitle: 'Iron-rich blanched spinach puree cooked with ghee and soft cottage cheese (8g net carbs)',
+    subtitle: 'Iron-rich blanched spinach puree cooked with ghee and soft cottage cheese (9g carbs)',
     p: 24,
     c: 9,
     f: 28,
     time: 20,
     dietType: 'veg',
+    isVegan: false,
     mealType: 'Dinner',
     image: hfImg('palak_paneer.jpg'),
+    goals: ['Fat Loss & Energy', 'Blood Sugar Control', 'Weight Loss', 'Muscle Gain'],
     plans: ['plan-keto', 'plan-diabetic', 'plan-weight-loss'],
     tags: ['Keto', 'Low Carb', 'Iron Rich'],
     ingredients: [
@@ -324,10 +360,12 @@ export const DIET_RECIPES_CATALOG = [
     f: 26,
     time: 20,
     dietType: 'non-veg',
+    isVegan: false,
     mealType: 'Breakfast',
     image: hfImg('egg_curry.jpg'),
+    goals: ['Fat Loss & Energy', 'Muscle Gain', 'Blood Sugar Control', 'Athletic Endurance'],
     plans: ['plan-keto', 'plan-muscle-gain', 'plan-diabetic'],
-    tags: ['Keto', 'Zero Grain', 'High Protein'],
+    tags: ['Keto', 'Zero Grain', '28g Protein'],
     ingredients: [
       { name: 'Hard-Boiled Eggs', amount: '4 eggs' },
       { name: 'Virgin Coconut Oil', amount: '1.5 tbsp' },
@@ -348,8 +386,10 @@ export const DIET_RECIPES_CATALOG = [
     f: 16,
     time: 25,
     dietType: 'non-veg',
+    isVegan: false,
     mealType: 'Dinner',
     image: hfImg('fish_curry.jpg'),
+    goals: ['Heart Health', 'Cardiovascular Health', 'Fat Loss & Energy', 'Muscle Gain', 'Blood Sugar Control'],
     plans: ['plan-mediterranean', 'plan-keto', 'plan-muscle-gain'],
     tags: ['Omega-3', 'Heart Healthy', 'Low Carb'],
     ingredients: [
@@ -365,6 +405,33 @@ export const DIET_RECIPES_CATALOG = [
     ],
   }),
   makeRecipe({
+    id: 'diet-brinjal-keto',
+    title: 'Low-Carb Roasted Brinjal Gutti Masala',
+    subtitle: 'Tender roasted baby eggplants glazed in sesame, peanut & herb spice paste',
+    p: 10,
+    c: 14,
+    f: 18,
+    time: 25,
+    dietType: 'veg',
+    isVegan: true,
+    mealType: 'Lunch',
+    image: hfImg('brinjal_curry.jpg'),
+    goals: ['Fat Loss & Energy', 'Weight Loss', 'Blood Sugar Control', 'Heart Health'],
+    plans: ['plan-keto', 'plan-weight-loss', 'plan-diabetic', 'plan-mediterranean'],
+    tags: ['Low Carb', 'Vegan Keto', 'Antioxidant'],
+    ingredients: [
+      { name: 'Baby Purple Eggplants', amount: '250g (slit crosswise)' },
+      { name: 'Roasted Sesame & Peanuts', amount: '2 tbsp ground' },
+      { name: 'Cold-Pressed Olive / Sesame Oil', amount: '1.5 tbsp' },
+      { name: 'Coriander, Cumin & Garlic', amount: '1 tsp each' },
+    ],
+    instructions: [
+      'Stuff slit baby eggplants with roasted peanut-sesame, cumin, and garlic spice paste.',
+      'Sear gently in olive or sesame oil in a wide covered skillet on low heat.',
+      'Turn carefully every 5 minutes until fork-tender and lightly blistered.',
+    ],
+  }),
+  makeRecipe({
     id: 'diet-rajma-power',
     title: 'Protein-Packed Rajma Chawal Bowl',
     subtitle: 'Plant-based kidney beans paired with basmati rice for complete amino acid profile',
@@ -373,10 +440,12 @@ export const DIET_RECIPES_CATALOG = [
     f: 11,
     time: 30,
     dietType: 'veg',
+    isVegan: true,
     mealType: 'Lunch',
     image: hfImg('rajma_chawal.jpg'),
+    goals: ['Muscle Gain', 'Balanced Health', 'Heart Health', 'Athletic Endurance'],
     plans: ['plan-muscle-gain', 'plan-balanced-veg', 'plan-mediterranean'],
-    tags: ['Complete Protein', 'High Fiber', 'Vegetarian'],
+    tags: ['Complete Protein', 'High Fiber', 'Plant-Powered'],
     ingredients: [
       { name: 'Boiled Red Kidney Beans (Rajma)', amount: '1.5 cups' },
       { name: 'Cooked Basmati Rice', amount: '1 cup' },
@@ -384,9 +453,35 @@ export const DIET_RECIPES_CATALOG = [
       { name: 'Cumin, Coriander & Kasuri Methi', amount: '1 tsp each' },
     ],
     instructions: [
-      'Saute grated onion and ginger-garlic in 1 tsp ghee until browned, then cook tomato puree and spices.',
+      'Saute grated onion and ginger-garlic until browned, then cook tomato puree and spices.',
       'Simmer boiled rajma in the gravy for 15 minutes until thick and creamy.',
       'Serve alongside steamed basmati rice and fresh mint chutney.',
+    ],
+  }),
+  makeRecipe({
+    id: 'diet-dal-makhani-protein',
+    title: 'Slow-Simmered Black Lentil Protein Dal',
+    subtitle: 'Whole urad lentils and red beans packed with plant protein and potassium',
+    p: 24,
+    c: 48,
+    f: 12,
+    time: 35,
+    dietType: 'veg',
+    isVegan: false,
+    mealType: 'Dinner',
+    image: hfImg('dal_makhani.jpg'),
+    goals: ['Muscle Gain', 'Balanced Health', 'Athletic Endurance'],
+    plans: ['plan-muscle-gain', 'plan-balanced-veg'],
+    tags: ['24g Plant Protein', 'Potassium Rich', 'Hearty'],
+    ingredients: [
+      { name: 'Whole Black Urad Dal & Rajma', amount: '1 cup soaked & boiled' },
+      { name: 'Fresh Tomato Puree & Ginger', amount: '1 cup, 1 tbsp' },
+      { name: 'Low-Fat Milk / Cultured Butter', amount: '2 tbsp, 1 tsp' },
+    ],
+    instructions: [
+      'Simmer pressure-cooked black urad lentils with crushed ginger and fresh tomato puree.',
+      'Mash slightly for creamy texture without heavy cream overload.',
+      'Finish with kasuri methi, cumin, and 1 tsp butter or olive oil.',
     ],
   }),
   makeRecipe({
@@ -398,8 +493,10 @@ export const DIET_RECIPES_CATALOG = [
     f: 3,
     time: 20,
     dietType: 'veg',
+    isVegan: true,
     mealType: 'Breakfast',
     image: hfImg('idli_vada.jpg'),
+    goals: ['Weight Loss', 'Balanced Health', 'Blood Sugar Control', 'Heart Health'],
     plans: ['plan-weight-loss', 'plan-balanced-veg', 'plan-diabetic'],
     tags: ['Steamed Zero Oil', 'Probiotic', 'Gut Friendly'],
     ingredients: [
@@ -422,19 +519,21 @@ export const DIET_RECIPES_CATALOG = [
     f: 9,
     time: 25,
     dietType: 'veg',
+    isVegan: true,
     mealType: 'Dinner',
     image: hfImg('rice_dal_carrot.jpg'),
+    goals: ['Weight Loss', 'Balanced Health', 'Blood Sugar Control', 'Heart Health', 'Cardiovascular Health'],
     plans: ['plan-weight-loss', 'plan-balanced-veg', 'plan-diabetic', 'plan-mediterranean'],
     tags: ['Easy Digest', 'Balanced', 'Low Salt'],
     ingredients: [
       { name: 'Yellow Moong Dal & Rice', amount: '1/2 cup dal, 1/2 cup rice' },
       { name: 'Steamed Diced Carrots & Coconut', amount: '1 cup, 1 tbsp' },
-      { name: 'Cumin, Turmeric & Pure Ghee', amount: '1/2 tsp, 1/4 tsp, 1 tsp' },
+      { name: 'Cumin, Turmeric & Ghee/Sesame Oil', amount: '1/2 tsp, 1/4 tsp, 1 tsp' },
     ],
     instructions: [
       'Pressure cook moong dal and rice with turmeric and water until soft and light.',
       'Steam diced carrots and toss with mustard seeds, curry leaves, and fresh coconut.',
-      'Plate warm with a 1 tsp drizzle of ghee.',
+      'Plate warm with a 1 tsp drizzle of ghee or sesame oil.',
     ],
   }),
   makeRecipe({
@@ -446,8 +545,10 @@ export const DIET_RECIPES_CATALOG = [
     f: 9,
     time: 15,
     dietType: 'veg',
+    isVegan: true,
     mealType: 'Breakfast',
     image: hfImg('poha.jpg'),
+    goals: ['Weight Loss', 'Balanced Health', 'Heart Health', 'Athletic Endurance'],
     plans: ['plan-weight-loss', 'plan-balanced-veg', 'plan-mediterranean'],
     tags: ['Quick 15m', 'Iron Rich', 'Light Breakfast'],
     ingredients: [
@@ -461,4 +562,215 @@ export const DIET_RECIPES_CATALOG = [
       'Finish with roasted peanuts, coriander, and fresh lemon juice.',
     ],
   }),
+  makeRecipe({
+    id: 'diet-veg-upma',
+    title: 'Vegetable Fiber-Rich Upma',
+    subtitle: 'Warm semolina tempered with green peas, carrots, mustard seeds & ginger',
+    p: 11,
+    c: 45,
+    f: 8,
+    time: 18,
+    dietType: 'veg',
+    isVegan: true,
+    mealType: 'Breakfast',
+    image: hfImg('upma.jpg'),
+    goals: ['Weight Loss', 'Blood Sugar Control', 'Heart Health', 'Balanced Health'],
+    plans: ['plan-weight-loss', 'plan-diabetic', 'plan-mediterranean', 'plan-balanced-veg'],
+    tags: ['High Fiber', 'Low Calorie', 'Quick Prep'],
+    ingredients: [
+      { name: 'Roasted Coarse Semolina (Bansi Rava)', amount: '3/4 cup' },
+      { name: 'Diced Carrots, Green Peas & Beans', amount: '1 cup mixed' },
+      { name: 'Mustard Seeds, Ginger & Curry Leaves', amount: '1/2 tsp, 1 tsp, 1 sprig' },
+    ],
+    instructions: [
+      'Saute mustard seeds, chana dal, ginger, and curry leaves in 1 tsp oil, then cook diced vegetables 4 minutes.',
+      'Pour 2 cups boiling water, slowly rain in roasted semolina while stirring to prevent lumps.',
+      'Cover on low heat for 3 minutes until fluffy and finish with lemon juice.',
+    ],
+  }),
+  makeRecipe({
+    id: 'diet-sambar-lentil-bowl',
+    title: 'Low-Sodium Vegetable Sambar Lentil Rice',
+    subtitle: 'Antioxidant drumsticks, carrots & toor dal simmered with heart-healthy spices',
+    p: 17,
+    c: 58,
+    f: 7,
+    time: 25,
+    dietType: 'veg',
+    isVegan: true,
+    mealType: 'Lunch',
+    image: hfImg('sambar_rice.jpg'),
+    goals: ['Heart Health', 'Cardiovascular Health', 'Balanced Health', 'Blood Sugar Control'],
+    plans: ['plan-mediterranean', 'plan-balanced-veg', 'plan-diabetic'],
+    tags: ['Low Sodium', 'Plant Protein', 'Heart Healthy'],
+    ingredients: [
+      { name: 'Cooked Toor Dal & Hand-Pounded Rice', amount: '1 cup dal, 1/2 cup rice' },
+      { name: 'Drumsticks, Carrots & Tomatoes', amount: '1.5 cups chopped' },
+      { name: 'Fresh Sambar Masala & Tamarind', amount: '1 tbsp, 1 tbsp' },
+    ],
+    instructions: [
+      'Simmer mixed vegetables with tamarind broth and freshly ground sambar spice until tender.',
+      'Whisk cooked toor dal smooth, combine with vegetables, and simmer 6 minutes.',
+      'Finish with minimal-oil mustard, garlic, and curry leaf tadka.',
+    ],
+  }),
+  makeRecipe({
+    id: 'diet-tomato-antioxidant-rice',
+    title: 'Lycopene Herb Tomato Rice Bowl',
+    subtitle: 'Vine-ripened tomato puree slow-cooked with mint, cloves & heart-healthy spices',
+    p: 10,
+    c: 56,
+    f: 10,
+    time: 25,
+    dietType: 'veg',
+    isVegan: true,
+    mealType: 'Dinner',
+    image: hfImg('tomato_rice.jpg'),
+    goals: ['Heart Health', 'Cardiovascular Health', 'Balanced Health', 'Athletic Endurance'],
+    plans: ['plan-mediterranean', 'plan-balanced-veg'],
+    tags: ['Lycopene Rich', 'Anti-Inflammatory', 'Vegan'],
+    ingredients: [
+      { name: 'Ripe Vine Tomatoes', amount: '3 large pureed' },
+      { name: 'Steamed Aged Rice', amount: '1.2 cups' },
+      { name: 'Fresh Mint, Cinnamon & Olive Oil', amount: '2 tbsp, 1 stick, 1 tbsp' },
+    ],
+    instructions: [
+      'Temper whole cinnamon, cloves, and fennel in olive oil; saute chopped onions and garlic.',
+      'Cook tomato puree and mint leaves down until thick and rich.',
+      'Fold in fluffed steamed rice gently and serve warm with cucumber raita or salad.',
+    ],
+  }),
+  makeRecipe({
+    id: 'diet-chapati-lentil',
+    title: 'Whole-Wheat Phulka & Spiced Lentils',
+    subtitle: 'Stone-ground whole wheat flatbreads paired with high-fiber roasted vegetable curry',
+    p: 15,
+    c: 52,
+    f: 8,
+    time: 25,
+    dietType: 'veg',
+    isVegan: true,
+    mealType: 'Dinner',
+    image: hfImg('chapati.jpg'),
+    goals: ['Balanced Health', 'Blood Sugar Control', 'Athletic Endurance', 'Weight Loss'],
+    plans: ['plan-balanced-veg', 'plan-diabetic', 'plan-weight-loss'],
+    tags: ['Whole Grain', 'Zero Oil Phulka', 'Sustained Energy'],
+    ingredients: [
+      { name: 'Whole Wheat Atta', amount: '2 phulkas (70g)' },
+      { name: 'High-Fiber Lentil or Sabzi Side', amount: '1 cup' },
+      { name: 'Fresh Coriander & Cumin', amount: '1 tbsp' },
+    ],
+    instructions: [
+      'Knead whole wheat flour with warm water and rest 15 minutes for soft phulkas.',
+      'Roll thin discs and roast dry on a hot tawa until puffed cleanly with zero excess oil.',
+      'Serve hot alongside protein-rich lentil curry or stir-fried vegetables.',
+    ],
+  }),
+  makeRecipe({
+    id: 'diet-crispy-dosa',
+    title: 'Fermented Whole Lentil Masala Dosa',
+    subtitle: 'Gut-friendly fermented rice-lentil crepe packed with light potato-turmeric filling',
+    p: 12,
+    c: 54,
+    f: 9,
+    time: 20,
+    dietType: 'veg',
+    isVegan: true,
+    mealType: 'Breakfast',
+    image: hfImg('dosa.jpg'),
+    goals: ['Balanced Health', 'Athletic Endurance', 'Heart Health'],
+    plans: ['plan-balanced-veg', 'plan-mediterranean'],
+    tags: ['Probiotic', 'Endurance Carbs', 'Vegetarian'],
+    ingredients: [
+      { name: 'Fermented Dosa Batter', amount: '1.5 cups' },
+      { name: 'Light Turmeric Potato-Onion Filling', amount: '1/2 cup' },
+      { name: 'Fresh Sambar & Coriander Chutney', amount: '1/2 cup' },
+    ],
+    instructions: [
+      'Spread fermented batter thinly on a hot skillet brushed with minimal oil.',
+      'Place seasoned turmeric potato-onion mash in the center once golden and crisp.',
+      'Fold into a crisp crepe and serve alongside warm lentil sambar.',
+    ],
+  }),
 ];
+
+/**
+ * Deterministic goal- and diet-preference matcher (zero randomness).
+ * Prioritizes:
+ * 1) Strict dietary compliance (Veg / Vegan / Keto / Diabetic Friendly)
+ * 2) Exact active diet goal match (Weight Loss, Muscle Gain, Heart Health, Blood Sugar Control, etc.)
+ * 3) Plan alignment & optimal macro balance for that goal
+ */
+export function getGoalMatchedRecipes(plan, mealFilter = 'All') {
+  const goalStr = String(plan?.goal || 'Balanced Health').trim().toLowerCase();
+  const dietStr = String(plan?.diet || 'Vegetarian').trim().toLowerCase();
+  const planId = plan?.id || '';
+
+  // Canonical goal aliases so Edit Goal ("Heart Health") & Prebuilt ("Cardiovascular Health") align smoothly
+  const goalMatchFn = (rGoals) =>
+    rGoals.some((g) => {
+      const gl = g.toLowerCase();
+      if (gl === goalStr) return true;
+      if (
+        (goalStr.includes('heart') || goalStr.includes('cardio')) &&
+        (gl.includes('heart') || gl.includes('cardio'))
+      ) {
+        return true;
+      }
+      if (goalStr.includes('sugar') && gl.includes('sugar')) return true;
+      if (goalStr.includes('weight') && gl.includes('weight')) return true;
+      if (goalStr.includes('fat loss') && gl.includes('fat loss')) return true;
+      if (goalStr.includes('muscle') && gl.includes('muscle')) return true;
+      if (goalStr.includes('endurance') && gl.includes('endurance')) return true;
+      if (goalStr.includes('balanced') && gl.includes('balanced')) return true;
+      return false;
+    });
+
+  // Step 1: Strict dietary restriction filter
+  const dietEligible = DIET_RECIPES_CATALOG.filter((r) => {
+    if (dietStr.includes('vegan')) return r.isVegan;
+    if (dietStr.includes('vegetarian') || dietStr === 'veg') return r.dietType === 'veg';
+    if (dietStr.includes('keto')) return r.c <= 22 || r.tags.some((t) => t.toLowerCase().includes('keto') || t.toLowerCase().includes('low carb'));
+    return true;
+  });
+
+  // Step 2: Score every eligible recipe deterministically against the user's goal + diet
+  const scored = dietEligible
+    .map((r) => {
+      const isDirectGoal = goalMatchFn(r.goals);
+      const isPlanMatch = r.plans.includes(planId);
+
+      let score = 0;
+      if (isDirectGoal) score += 100;
+      if (isPlanMatch) score += 30;
+
+      // Secondary macro tie-breaker aligned with goal (deterministic!)
+      if (goalStr.includes('muscle')) score += r.p * 1.2;
+      else if (goalStr.includes('fat loss') || dietStr.includes('keto')) score += Math.max(0, 45 - r.c);
+      else if (goalStr.includes('weight')) score += Math.max(0, 500 - r.calories) * 0.08 + r.p * 0.4;
+      else if (goalStr.includes('sugar')) score += Math.max(0, 65 - r.c) * 0.4 + r.p * 0.5;
+      else if (goalStr.includes('heart') || goalStr.includes('cardio')) {
+        if (r.tags.some((t) => /heart|omega|fiber|low sodium|lycopene/i.test(t))) score += 25;
+      } else if (goalStr.includes('endurance')) {
+        score += r.c * 0.3 + r.p * 0.6;
+      }
+
+      return { recipe: r, isDirectGoal, isPlanMatch, score };
+    })
+    // Only keep recipes that directly match the goal (or fallback to plan-matched if custom combination is rare)
+    .sort((a, b) => b.score - a.score);
+
+  const strictGoalMatched = scored.filter((item) => item.isDirectGoal);
+  const rawPool = strictGoalMatched.length >= 2 ? strictGoalMatched : scored.slice(0, 8);
+  const finalPool = rawPool.slice(0, 8).map((item) => ({
+    ...item.recipe,
+    goalMatchLabel: item.isDirectGoal
+      ? `Fits ${plan?.goal || 'Your Goal'}`
+      : `Fits ${plan?.diet || 'Your Diet'}`,
+  }));
+
+  if (mealFilter && mealFilter !== 'All') {
+    return finalPool.filter((r) => r.mealType === mealFilter);
+  }
+  return finalPool;
+}
