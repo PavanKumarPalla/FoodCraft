@@ -1,254 +1,297 @@
 // src/pages/DietPlan.jsx
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { 
-  Heart, 
-  Target, 
-  TrendingUp, 
-  Utensils, 
-  Plus, 
-  Check, 
-  ChevronRight, 
-  Sparkles, 
-  Flame, 
-  Clock, 
-  Dumbbell, 
-  Leaf, 
-  Calendar, 
-  Menu, 
-  Bell, 
-  User, 
+import React, { useState, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Heart,
+  Target,
+  TrendingUp,
+  Utensils,
+  Plus,
+  Check,
+  ChevronRight,
+  Sparkles,
+  Flame,
+  Clock,
+  Dumbbell,
+  Calendar,
   X,
-  ArrowRight
+  ArrowRight,
+  Layers,
+  Trash2,
+  CheckCircle2,
 } from 'lucide-react';
+import {
+  PREBUILT_DIET_PLANS,
+  DIET_RECIPES_CATALOG,
+  atwaterKcal,
+  computeCustomMacros,
+} from '../data/dietPlanRecipes';
+import {
+  fetchAndCacheImage,
+  getCachedMealImageSync,
+  preloadMealImages,
+  toLocalFallbackUrl,
+} from '../utils/mealImageCache';
 import { useFoodCraft } from '../context/FoodCraftContext';
 import './DietPlan.css';
 
-// Pre-built, scientifically formulated diet plans
-const PREBUILT_DIET_PLANS = [
-  {
-    id: "plan-weight-loss",
-    name: "Weight Loss Plan",
-    tagline: "Calorie deficit with high dietary fiber & lean protein",
-    calories: "1200 – 1500 kcal/day",
-    goal: "Weight Loss",
-    diet: "Vegetarian",
-    protein: "75g",
-    carbs: "135g",
-    fat: "38g",
-    badge: "Most Popular",
-    color: "#15803d",
-    recommendedFoods: ["Quinoa Salads", "Moong Dal Sprouts", "Steamed Veggies", "Oats Khichdi", "Tofu/Paneer"],
-    avoidFoods: ["Refined Flour", "Sugary Drinks", "Deep Fried Snacks"]
-  },
-  {
-    id: "plan-muscle-gain",
-    name: "Gym Muscle & Power Plan",
-    tagline: "High-protein surplus to fuel hypertrophy & athletic recovery",
-    calories: "2200 – 2600 kcal/day",
-    goal: "Muscle Gain",
-    diet: "High Protein",
-    protein: "145g",
-    carbs: "260g",
-    fat: "65g",
-    badge: "Athletic Focus",
-    color: "#8b5cf6",
-    recommendedFoods: ["Chicken Breast", "Egg Whites", "Greek Yogurt", "Brown Rice", "Paneer Tikka"],
-    avoidFoods: ["Trans Fats", "Excessive Sodium", "Empty Calorie Sweets"]
-  },
-  {
-    id: "plan-keto",
-    name: "Ketogenic Clean Burn Plan",
-    tagline: "Very low net-carb & healthy fats to induce metabolic ketosis",
-    calories: "1600 – 1900 kcal/day",
-    goal: "Fat Loss & Energy",
-    diet: "Keto",
-    protein: "90g",
-    carbs: "25g",
-    fat: "130g",
-    badge: "Low Carb",
-    color: "#ea580c",
-    recommendedFoods: ["Avocados", "Ghee & Olive Oil", "Almonds & Walnuts", "Spinach & Paneer", "Grilled Fish"],
-    avoidFoods: ["Rice & Wheat", "Potatoes & Root Veg", "Sugar & Sweet Fruits"]
-  },
-  {
-    id: "plan-balanced-veg",
-    name: "Pure Vegetarian Balanced Plan",
-    tagline: "Nutrient-dense plant-based whole foods for lifelong wellness",
-    calories: "1800 – 2000 kcal/day",
-    goal: "Balanced Health",
-    diet: "Vegetarian",
-    protein: "80g",
-    carbs: "220g",
-    fat: "55g",
-    badge: "Plant-Powered",
-    color: "#16a34a",
-    recommendedFoods: ["Toor & Chana Dal", "Millets & Brown Rice", "Curd & Buttermilk", "Seasonal Veggies", "Nuts"],
-    avoidFoods: ["Ultra-Processed Foods", "Artificial Preservatives"]
-  },
-  {
-    id: "plan-diabetic",
-    name: "Diabetic & Low-GI Plan",
-    tagline: "Low glycemic index complex grains for steady blood sugar control",
-    calories: "1400 – 1650 kcal/day",
-    goal: "Blood Sugar Control",
-    diet: "Diabetic Friendly",
-    protein: "85g",
-    carbs: "150g",
-    fat: "45g",
-    badge: "Metabolic Care",
-    color: "#0284c7",
-    recommendedFoods: ["Ragi (Finger Millet)", "Bitter Gourd", "Fenugreek Sprouts", "Steel-cut Oats", "Lentil Soups"],
-    avoidFoods: ["White Rice", "Refined Sugar", "Fruit Juices", "Bakery Goods"]
-  },
-  {
-    id: "plan-mediterranean",
-    name: "Mediterranean Heart Health",
-    tagline: "Monounsaturated fats, legumes, and antioxidants for longevity",
-    calories: "1900 – 2100 kcal/day",
-    goal: "Cardiovascular Health",
-    diet: "Mediterranean",
-    protein: "88g",
-    carbs: "205g",
-    fat: "68g",
-    badge: "Heart Healthy",
-    color: "#0d9488",
-    recommendedFoods: ["Extra Virgin Olive Oil", "Legumes & Chickpeas", "Tomatoes & Garlic", "Walnuts", "Citrus Greens"],
-    avoidFoods: ["Processed Meats", "Refined Oils", "High Fructose Corn Syrup"]
-  }
-];
+function CachedDietImage({ src, alt, className }) {
+  const [resolvedSrc, setResolvedSrc] = useState(() => getCachedMealImageSync(src) || src);
 
-// Curated diet-friendly recipes matching goals
-const CURATED_DIET_RECIPES = [
-  {
-    id: "diet-rcp-1",
-    title: "Mediterranean Quinoa Salad Bowl",
-    calories: 340,
-    time: 20,
-    protein: "14g",
-    dietType: "Vegetarian",
-    image: "/images/diet_salad.jpg",
-    tags: ["High Fiber", "Low GI", "Weight Loss"]
-  },
-  {
-    id: "diet-rcp-2",
-    title: "Paneer Tikka Protein Bowl",
-    calories: 420,
-    time: 25,
-    protein: "28g",
-    dietType: "Gym Friendly",
-    image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=600&q=80",
-    tags: ["High Protein", "Muscle Gain", "Keto"]
-  },
-  {
-    id: "diet-rcp-3",
-    title: "Spiced Moong Dal Khichdi",
-    calories: 320,
-    time: 25,
-    protein: "13g",
-    dietType: "Light & Easy",
-    image: "https://huggingface.co/datasets/pavankumarpalla/FoodCraft-Meal-Planner/resolve/main/images/rice_dal_carrot.jpg",
-    tags: ["Easy Digest", "Balanced", "Diabetic Friendly"]
-  },
-  {
-    id: "diet-rcp-4",
-    title: "Herb Grilled Chicken Breast",
-    calories: 380,
-    time: 25,
-    protein: "42g",
-    dietType: "Lean Protein",
-    image: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=600&q=80",
-    tags: ["Zero Sugar", "Muscle Recovery", "Keto"]
-  }
+  useEffect(() => {
+    let active = true;
+    const syncHit = getCachedMealImageSync(src);
+    if (syncHit) {
+      setResolvedSrc(syncHit);
+      return;
+    }
+    setResolvedSrc(src);
+    fetchAndCacheImage(src).then((cachedUrl) => {
+      if (active && cachedUrl) setResolvedSrc(cachedUrl);
+    });
+    return () => {
+      active = false;
+    };
+  }, [src]);
+
+  return (
+    <img
+      src={resolvedSrc}
+      alt={alt}
+      className={className}
+      decoding="async"
+      onError={(e) => {
+        const fb = toLocalFallbackUrl(src);
+        if (e.currentTarget.getAttribute('src') !== fb) {
+          e.currentTarget.src = fb;
+        }
+      }}
+    />
+  );
+}
+
+const TRACKER_SLOTS = [
+  { id: 'breakfast', label: 'Breakfast', share: 0.25 },
+  { id: 'lunch', label: 'Lunch', share: 0.35 },
+  { id: 'snack', label: 'Evening Snack', share: 0.12 },
+  { id: 'dinner', label: 'Dinner', share: 0.28 },
 ];
 
 export default function DietPlan() {
-  const { 
-    currentUser, 
-    userProfile, 
-    logActivity, 
-    isSidebarOpen, 
-    toggleSidebar 
-  } = useFoodCraft();
-  const navigate = useNavigate();
+  const { logActivity } = useFoodCraft();
 
-  // Active Plan States
-  const [activePlan, setActivePlan] = useState(() => {
-    const saved = localStorage.getItem('foodcraft_active_diet_plan');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) {}
+  // Persist user-created custom diet plans so they remain available in the catalog
+  const [customPlans, setCustomPlans] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodcraft_custom_diet_plans');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
     }
+  });
+
+  // Active plan (synced with localStorage & guaranteed to have computedKcal)
+  const [activePlan, setActivePlan] = useState(() => {
+    try {
+      const saved = localStorage.getItem('foodcraft_active_diet_plan');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.name) {
+          const p = parseInt(parsed.protein, 10) || 85;
+          const c = parseInt(parsed.carbs, 10) || 155;
+          const f = parseInt(parsed.fat, 10) || 42;
+          return {
+            ...parsed,
+            computedKcal: parsed.computedKcal || atwaterKcal(p, c, f),
+          };
+        }
+      }
+    } catch {}
     return PREBUILT_DIET_PLANS[0];
   });
 
+  // Daily adherence tracker (saved per calendar day)
+  const todayKey = useMemo(() => {
+    const d = new Date();
+    return `foodcraft_diet_tracker_${d.getFullYear()}_${d.getMonth() + 1}_${d.getDate()}`;
+  }, []);
+
+  const [completedSlots, setCompletedSlots] = useState(() => {
+    try {
+      const saved = localStorage.getItem(todayKey);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(todayKey, JSON.stringify(completedSlots));
+    } catch {}
+  }, [todayKey, completedSlots]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('foodcraft_custom_diet_plans', JSON.stringify(customPlans));
+    } catch {}
+  }, [customPlans]);
+
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showGoalModal, setShowGoalModal] = useState(false);
+  const [activeRecipeModal, setActiveRecipeModal] = useState(null);
   const [showSuccessToast, setShowSuccessToast] = useState(null);
+  const [dietFilterTab, setDietFilterTab] = useState('All');
 
   // Form states for Create Plan
   const [newPlanName, setNewPlanName] = useState('');
   const [newPlanGoal, setNewPlanGoal] = useState('Weight Loss');
-  const [newPlanCalories, setNewPlanCalories] = useState('1200 - 1500 kcal/day');
+  const [newPlanCalories, setNewPlanCalories] = useState('1400 - 1600 kcal/day');
   const [newPlanDiet, setNewPlanDiet] = useState('Vegetarian');
 
-  const displayName = currentUser?.name || userProfile?.name || 'Chef';
+  const liveCustomMacros = useMemo(
+    () => computeCustomMacros(newPlanCalories, newPlanDiet),
+    [newPlanCalories, newPlanDiet]
+  );
+
+  const allPlans = useMemo(() => [...customPlans, ...PREBUILT_DIET_PLANS], [customPlans]);
+
+  const filteredPlans = useMemo(() => {
+    if (dietFilterTab === 'All') return allPlans;
+    return allPlans.filter((p) => {
+      if (dietFilterTab === 'Custom') return Boolean(p.isCustom);
+      if (dietFilterTab === 'Veg') return p.diet === 'Vegetarian' || p.diet === 'Vegan' || p.diet === 'Diabetic Friendly';
+      if (dietFilterTab === 'High Protein') return p.diet === 'High Protein';
+      if (dietFilterTab === 'Keto / Low Carb') return p.diet === 'Keto' || p.goal.toLowerCase().includes('sugar');
+      return true;
+    });
+  }, [allPlans, dietFilterTab]);
+
+  // Dynamically match curated recipes to the active plan
+  const matchedRecipes = useMemo(() => {
+    const byPlanId = DIET_RECIPES_CATALOG.filter((r) => r.plans.includes(activePlan.id));
+    if (byPlanId.length > 0) return byPlanId.slice(0, 4);
+
+    // Custom plan smart matching by diet preference
+    const dietLower = String(activePlan.diet || '').toLowerCase();
+    const byDiet = DIET_RECIPES_CATALOG.filter((r) => {
+      if (dietLower.includes('veg')) return r.dietType === 'veg';
+      if (dietLower.includes('keto')) return r.tags.some((t) => t.toLowerCase().includes('keto') || t.toLowerCase().includes('low carb'));
+      if (dietLower.includes('protein')) return parseInt(r.protein, 10) >= 20;
+      if (dietLower.includes('diabetic')) return r.tags.some((t) => t.toLowerCase().includes('low gi') || t.toLowerCase().includes('diabetic'));
+      return true;
+    });
+    return (byDiet.length > 0 ? byDiet : DIET_RECIPES_CATALOG).slice(0, 4);
+  }, [activePlan]);
+
+  // Preload curated recipe images into CacheStorage/memory once
+  useEffect(() => {
+    preloadMealImages(DIET_RECIPES_CATALOG.map((r) => r.image));
+  }, []);
+
+  const showToast = (msg) => {
+    setShowSuccessToast(msg);
+    setTimeout(() => setShowSuccessToast(null), 3500);
+  };
+
+  const handleToggleSlot = (slotId) => {
+    setCompletedSlots((prev) =>
+      prev.includes(slotId) ? prev.filter((id) => id !== slotId) : [...prev, slotId]
+    );
+  };
 
   const handleSelectPlan = (plan) => {
     setActivePlan(plan);
     try {
       localStorage.setItem('foodcraft_active_diet_plan', JSON.stringify(plan));
-    } catch (e) {}
+    } catch {}
 
-    setShowSuccessToast(`Activated "${plan.name}" as your active plan!`);
-    setTimeout(() => setShowSuccessToast(null), 3500);
+    showToast(`Activated "${plan.name}" (${plan.computedKcal} kcal calculated)!`);
 
     if (logActivity) {
       logActivity({
         type: 'diet_plan',
         title: `Switched active diet plan to: ${plan.name}`,
-        meta: 'Just now',
+        meta: `${plan.computedKcal} kcal/day`,
         image: '/images/diet_salad.jpg',
-        link: '/diet-plan'
+        link: '/diet-plan',
       });
     }
+  };
+
+  const handleDeleteCustomPlan = (planId, e) => {
+    e.stopPropagation();
+    const updated = customPlans.filter((p) => p.id !== planId);
+    setCustomPlans(updated);
+    if (activePlan.id === planId) {
+      const fallback = updated[0] || PREBUILT_DIET_PLANS[0];
+      setActivePlan(fallback);
+      try {
+        localStorage.setItem('foodcraft_active_diet_plan', JSON.stringify(fallback));
+      } catch {}
+    }
+    showToast('Removed custom diet plan.');
   };
 
   const handleCreatePlanSubmit = (e) => {
     e.preventDefault();
     const finalName = newPlanName.trim() || `${newPlanGoal} Custom Plan`;
+    const macros = computeCustomMacros(newPlanCalories, newPlanDiet);
+
+    const filterMap = {
+      Vegetarian: 'filterKey=dietType&filterVal=veg',
+      Vegan: 'filterKey=healthTags&filterVal=Vegan',
+      'High Protein': 'filterKey=healthTags&filterVal=Protein',
+      Keto: 'filterKey=healthTags&filterVal=Keto',
+      'Diabetic Friendly': 'filterKey=healthTags&filterVal=Low%20Sugar',
+      Mediterranean: 'filterKey=healthTags&filterVal=Low%20Salt',
+    };
+
+    const recFoodsMap = {
+      Vegetarian: ['Moong Dal Pesarattu', 'Ragi Sangati', 'Quinoa Salads', 'Tofu & Paneer', 'Seasonal Greens'],
+      Vegan: ['Chickpea Sundal', 'Quinoa Bowls', 'Sprouted Lentils', 'Mixed Vegetables', 'Almonds & Seeds'],
+      'High Protein': ['Chicken Masala', 'Egg Roast', 'Paneer Tikka', 'Rajma Chawal', 'Greek Yogurt'],
+      Keto: ['Palak Paneer', 'Egg Bhurji', 'Fish Curry', 'Coconut & Ghee', 'Leafy Greens'],
+      'Diabetic Friendly': ['Ragi Mudde', 'Moong Pesarattu', 'Chickpea Sundal', 'Kanda Poha', 'High-Fiber Dal'],
+      Mediterranean: ['Quinoa Salad', 'Fish Curry', 'Olive Oil & Garlic', 'Legumes & Lentils', 'Walnuts'],
+    };
+
     const customPlan = {
       id: `custom-${Date.now()}`,
+      isCustom: true,
       name: finalName,
-      tagline: `Personalized plan tailored for ${newPlanGoal} and ${newPlanDiet} nutrition`,
+      tagline: `Personalized ${newPlanDiet} plan tailored for ${newPlanGoal}`,
       calories: newPlanCalories,
       goal: newPlanGoal,
       diet: newPlanDiet,
-      protein: "80g",
-      carbs: "180g",
-      fat: "45g",
-      badge: "Custom Plan",
-      color: "#16a34a",
-      recommendedFoods: ["Fresh Veggies", "Lean Protein", "Whole Grains", "Antioxidant Greens"],
-      avoidFoods: ["Refined Sugars", "Deep Fried Foods"]
+      protein: macros.protein,
+      carbs: macros.carbs,
+      fat: macros.fat,
+      computedKcal: macros.computedKcal,
+      badge: 'Custom Plan',
+      color: '#16a34a',
+      filterQuery: filterMap[newPlanDiet] || 'filterKey=dietType&filterVal=veg',
+      recommendedFoods: recFoodsMap[newPlanDiet] || recFoodsMap.Vegetarian,
+      avoidFoods: ['Refined Sugars', 'Deep Fried Snacks', 'Ultra-Processed Foods'],
     };
 
+    setCustomPlans((prev) => [customPlan, ...prev]);
     setActivePlan(customPlan);
     try {
       localStorage.setItem('foodcraft_active_diet_plan', JSON.stringify(customPlan));
-    } catch (e) {}
+    } catch {}
 
     setShowCreateModal(false);
     setNewPlanName('');
-    setShowSuccessToast(`Created and activated "${finalName}"!`);
-    setTimeout(() => setShowSuccessToast(null), 3500);
+    showToast(`Created & activated "${finalName}" (${macros.computedKcal} kcal)!`);
 
     if (logActivity) {
       logActivity({
         type: 'diet_plan',
-        title: `Created new diet plan: ${finalName}`,
-        meta: 'Just now',
+        title: `Created custom diet plan: ${finalName}`,
+        meta: `${macros.computedKcal} kcal/day`,
         image: '/images/diet_salad.jpg',
-        link: '/diet-plan'
+        link: '/diet-plan',
       });
     }
   };
@@ -257,17 +300,47 @@ export default function DietPlan() {
     e.preventDefault();
     const updated = { ...activePlan, goal: newPlanGoal };
     setActivePlan(updated);
+    if (updated.isCustom) {
+      setCustomPlans((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+    }
     try {
       localStorage.setItem('foodcraft_active_diet_plan', JSON.stringify(updated));
-    } catch (e) {}
+    } catch {}
     setShowGoalModal(false);
-    setShowSuccessToast(`Updated diet goal to ${newPlanGoal}!`);
-    setTimeout(() => setShowSuccessToast(null), 3500);
+    showToast(`Updated diet goal to ${newPlanGoal}!`);
   };
 
+  const activeKcalTarget =
+    activePlan.computedKcal ||
+    atwaterKcal(
+      parseInt(activePlan.protein, 10) || 85,
+      parseInt(activePlan.carbs, 10) || 155,
+      parseInt(activePlan.fat, 10) || 42
+    );
+
+  const activeFormula = `${parseInt(activePlan.protein, 10) || 85}×4 + ${parseInt(activePlan.carbs, 10) || 155}×4 + ${parseInt(activePlan.fat, 10) || 42}×9`;
+
+  const completedPct = useMemo(() => {
+    const shareSum = TRACKER_SLOTS.filter((s) => completedSlots.includes(s.id)).reduce(
+      (acc, s) => acc + s.share,
+      0
+    );
+    return Math.round(shareSum * 100);
+  }, [completedSlots]);
+
+  const completedKcal = Math.round((activeKcalTarget * completedPct) / 100);
+
   return (
-    <div className="referral-page-layout diet-page-container">
-      {/* Main Right Content */}
+    <div className="referral-page-layout diet-page-container liquid-glass-theme">
+      {/* Static GPU-friendly Liquid Glass Ambient Orbs */}
+      <div className="liquid-glass-ambient" aria-hidden="true">
+        <span className="liquid-orb liquid-orb-1" />
+        <span className="liquid-orb liquid-orb-2" />
+        <span className="liquid-orb liquid-orb-3" />
+        <span className="liquid-orb liquid-orb-4" />
+      </div>
+
+      {/* Main Content */}
       <div className="referral-main-content">
         {/* Success Toast */}
         {showSuccessToast && (
@@ -277,7 +350,7 @@ export default function DietPlan() {
           </div>
         )}
 
-        {/* Hero Banner matching Referral Design 3 */}
+        {/* Hero Banner */}
         <div className="diet-hero-banner">
           <div className="diet-hero-info">
             <div className="diet-leaf-badge">
@@ -285,12 +358,15 @@ export default function DietPlan() {
             </div>
             <div>
               <h1 className="diet-hero-title">Your Diet Plan</h1>
-              <p className="diet-hero-subtitle">Eat healthy. Live better. Tailored specifically to your bodily nutritional goals.</p>
+              <p className="diet-hero-subtitle">
+                Eat healthy. Live better. Real macro-calculated nutrition frameworks tailored to your goals.
+              </p>
             </div>
           </div>
 
           <div className="diet-hero-actions">
-            <button 
+            <button
+              type="button"
               className="btn-create-plan"
               onClick={() => setShowCreateModal(true)}
               id="btn-create-new-plan"
@@ -300,16 +376,16 @@ export default function DietPlan() {
             </button>
 
             <div className="diet-hero-salad-wrap">
-              <img 
-                src="/images/diet_salad.jpg" 
-                alt="Healthy Diet Salad" 
+              <img
+                src="/images/diet_salad.jpg"
+                alt="Healthy Diet Salad"
                 className="diet-hero-salad-img"
               />
             </div>
           </div>
         </div>
 
-        {/* 3 Referral Cards: Active Plan, Plan Overview, Diet Goals */}
+        {/* 3 Liquid Glass Dashboard Cards */}
         <div className="diet-cards-grid">
           {/* Card 1: Active Plan */}
           <div className="diet-card active-plan-card">
@@ -320,7 +396,15 @@ export default function DietPlan() {
               </div>
 
               <h2 className="active-plan-name">{activePlan.name}</h2>
-              <span className="active-plan-calories">{activePlan.calories}</span>
+              <div className="active-kcal-row">
+                <span className="active-plan-calories">{activePlan.calories}</span>
+                <span
+                  className="active-atwater-chip"
+                  title={`Exact Atwater Formula: ${activeFormula}`}
+                >
+                  <Flame size={12} /> {activeKcalTarget} kcal ({activeFormula})
+                </span>
+              </div>
 
               <div className="plan-macro-tags">
                 <span className="macro-tag">🥩 {activePlan.protein} Protein</span>
@@ -328,25 +412,26 @@ export default function DietPlan() {
                 <span className="macro-tag">🥑 {activePlan.fat} Fats</span>
               </div>
 
-              <button 
+              <button
+                type="button"
                 className="btn-view-plan-details"
                 onClick={() => {
                   const catalogElem = document.getElementById('diet-catalog-section');
                   if (catalogElem) catalogElem.scrollIntoView({ behavior: 'smooth' });
                 }}
               >
-                <span>View Diet Options</span>
+                <span>Explore All Plans</span>
                 <ChevronRight size={16} />
               </button>
             </div>
 
-            {/* Healthy Silhouette Wellness Graphic */}
-            <div className="active-plan-figure-graphic">
+            {/* Wellness Figure Graphic */}
+            <div className="active-plan-figure-graphic" aria-hidden="true">
               <svg viewBox="0 0 100 150" className="figure-svg" fill="none">
                 <circle cx="50" cy="14" r="10" fill="#22c55e" />
-                <path 
-                  d="M44 28 C40 36 38 46 41 58 C43 64 42 74 39 84 C37 94 38 106 41 120 L38 148 C40 150 43 150 45 149 L47 114 L53 114 L55 149 C57 150 60 150 62 148 L59 120 C62 106 63 94 61 84 C58 74 57 64 59 58 C62 46 60 36 56 28 C53 25 47 25 44 28 Z" 
-                  fill="url(#figureGreenGrad)" 
+                <path
+                  d="M44 28 C40 36 38 46 41 58 C43 64 42 74 39 84 C37 94 38 106 41 120 L38 148 C40 150 43 150 45 149 L47 114 L53 114 L55 149 C57 150 60 150 62 148 L59 120 C62 106 63 94 61 84 C58 74 57 64 59 58 C62 46 60 36 56 28 C53 25 47 25 44 28 Z"
+                  fill="url(#figureGreenGrad)"
                 />
                 <path d="M28 118 C22 108 18 114 20 128 C25 128 27 124 28 118 Z" fill="#86efac" />
                 <path d="M72 112 C79 104 84 110 80 125 C75 124 73 118 72 112 Z" fill="#4ade80" />
@@ -362,44 +447,56 @@ export default function DietPlan() {
             </div>
           </div>
 
-          {/* Card 2: Plan Overview */}
+          {/* Card 2: Interactive Today's Diet Progress Tracker */}
           <div className="diet-card plan-overview-card">
-            <h3 className="card-section-title">Plan Overview</h3>
+            <div className="tracker-card-header">
+              <h3 className="card-section-title" style={{ margin: 0 }}>Today's Tracker</h3>
+              <span className="tracker-kcal-pill">
+                {completedKcal} / {activeKcalTarget} kcal
+              </span>
+            </div>
 
-            <div className="overview-items-row">
-              <div className="overview-item">
-                <div className="overview-icon-circle">
-                  <Utensils size={24} className="text-forest-green" />
-                </div>
-                <span className="overview-item-label">3 Meals</span>
-                <span className="overview-item-sub">+ Snacks</span>
+            <div className="tracker-progress-wrap">
+              <div className="tracker-progress-bar">
+                <div
+                  className="tracker-progress-fill"
+                  style={{ width: `${completedPct}%` }}
+                />
               </div>
+              <span className="tracker-pct-label">{completedPct}% of daily target</span>
+            </div>
 
-              <div className="overview-item">
-                <div className="overview-icon-circle">
-                  <Heart size={24} className="text-forest-green" />
-                </div>
-                <span className="overview-item-label">Balanced</span>
-                <span className="overview-item-sub">Nutrition</span>
-              </div>
-
-              <div className="overview-item">
-                <div className="overview-icon-circle">
-                  <TrendingUp size={24} className="text-forest-green" />
-                </div>
-                <span className="overview-item-label">Track</span>
-                <span className="overview-item-sub">Progress</span>
-              </div>
+            <div className="tracker-slots-grid">
+              {TRACKER_SLOTS.map((slot) => {
+                const done = completedSlots.includes(slot.id);
+                const slotKcal = Math.round(activeKcalTarget * slot.share);
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    className={`tracker-slot-btn ${done ? 'checked' : ''}`}
+                    onClick={() => handleToggleSlot(slot.id)}
+                  >
+                    <span className="tracker-check-box">
+                      {done && <Check size={12} />}
+                    </span>
+                    <div className="tracker-slot-text">
+                      <span className="tracker-slot-name">{slot.label}</span>
+                      <span className="tracker-slot-kcal">{slotKcal} kcal</span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="overview-details-box">
               <div className="overview-detail-row">
-                <span>Preference:</span>
+                <span>Preference</span>
                 <strong>{activePlan.diet}</strong>
               </div>
               <div className="overview-detail-row">
-                <span>Target Intake:</span>
-                <strong>{activePlan.calories}</strong>
+                <span>Meals Completed</span>
+                <strong>{completedSlots.length} / 4 today</strong>
               </div>
             </div>
           </div>
@@ -410,13 +507,20 @@ export default function DietPlan() {
 
             <div className="goals-center-content">
               <div className="goal-target-circle">
-                <Target size={38} className="text-target-red" />
+                <Target size={36} className="text-target-red" />
               </div>
               <span className="goal-name-text">{activePlan.goal}</span>
+              <span className="goal-sub-text">
+                {activePlan.recommendedFoods?.slice(0, 2).join(' • ')}
+              </span>
 
-              <button 
+              <button
+                type="button"
                 className="btn-edit-goal"
-                onClick={() => { setNewPlanGoal(activePlan.goal); setShowGoalModal(true); }}
+                onClick={() => {
+                  setNewPlanGoal(activePlan.goal);
+                  setShowGoalModal(true);
+                }}
               >
                 <span>Edit Goal</span>
                 <ChevronRight size={16} />
@@ -425,15 +529,15 @@ export default function DietPlan() {
           </div>
         </div>
 
-        {/* Banner CTA to switch to Daily Meal Planner */}
+        {/* Banner CTA to Daily Meal Planner */}
         <div className="meal-planner-callout-banner">
           <div className="callout-content">
             <div className="callout-icon-wrap">
-              <Calendar size={28} className="text-forest-green" />
+              <Calendar size={26} className="text-forest-green" />
             </div>
             <div>
               <h3>Daily Meal Planner Schedule</h3>
-              <p>Looking for your 7-day culinary timetable with breakfast, lunch, and dinner recipe choices?</p>
+              <p>Looking for your 7-day South &amp; North Indian timetable with breakfast, lunch, and dinner recipe choices?</p>
             </div>
           </div>
           <Link to="/meal-planner" className="btn-callout-action">
@@ -447,24 +551,65 @@ export default function DietPlan() {
           <div className="section-header-row">
             <div>
               <h2 className="section-title">Explore Scientific Diet Plans</h2>
-              <p className="section-subtitle">Select any dietary framework to instantly adapt your calorie benchmarks and recommendations</p>
+              <p className="section-subtitle">
+                Every plan uses real Atwater macronutrient math (4P + 4C + 9F) to adapt your daily nutrition targets
+              </p>
+            </div>
+
+            <div className="diet-filter-tabs" role="tablist">
+              {['All', 'Veg', 'High Protein', 'Keto / Low Carb', ...(customPlans.length > 0 ? ['Custom'] : [])].map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  className={`diet-filter-pill ${dietFilterTab === tab ? 'active' : ''}`}
+                  onClick={() => setDietFilterTab(tab)}
+                >
+                  {tab}
+                </button>
+              ))}
             </div>
           </div>
 
           <div className="diet-plans-grid">
-            {PREBUILT_DIET_PLANS.map((plan) => {
-              const isActive = activePlan.name === plan.name;
+            {filteredPlans.map((plan) => {
+              const isActive = activePlan.id === plan.id || activePlan.name === plan.name;
+              const planKcal =
+                plan.computedKcal ||
+                atwaterKcal(
+                  parseInt(plan.protein, 10) || 85,
+                  parseInt(plan.carbs, 10) || 155,
+                  parseInt(plan.fat, 10) || 42
+                );
               return (
-                <div key={plan.id} className={`diet-plan-item-card ${isActive ? 'selected-plan' : ''}`}>
+                <div
+                  key={plan.id}
+                  className={`diet-plan-item-card ${isActive ? 'selected-plan' : ''}`}
+                >
                   <div className="plan-item-top">
-                    <span className="plan-badge-pill" style={{ color: plan.color, background: `${plan.color}15` }}>
+                    <span
+                      className="plan-badge-pill"
+                      style={{ color: plan.color, background: `${plan.color}18` }}
+                    >
                       {plan.badge}
                     </span>
-                    {isActive && (
-                      <span className="active-tag-chip">
-                        <Check size={12} /> Active
-                      </span>
-                    )}
+
+                    <div className="plan-top-right">
+                      {isActive && (
+                        <span className="active-tag-chip">
+                          <Check size={12} /> Active
+                        </span>
+                      )}
+                      {plan.isCustom && (
+                        <button
+                          type="button"
+                          className="btn-delete-custom"
+                          title="Delete custom plan"
+                          onClick={(e) => handleDeleteCustomPlan(plan.id, e)}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <h3 className="plan-item-title">{plan.name}</h3>
@@ -472,12 +617,14 @@ export default function DietPlan() {
 
                   <div className="plan-item-specs">
                     <div className="spec-item">
-                      <span className="spec-label">Target Calories</span>
-                      <strong className="spec-val calories-val">{plan.calories}</strong>
+                      <span className="spec-label">Daily Target</span>
+                      <strong className="spec-val calories-val">{planKcal} kcal</strong>
+                      <span className="spec-range">{plan.calories}</span>
                     </div>
                     <div className="spec-item">
                       <span className="spec-label">Primary Goal</span>
                       <strong className="spec-val">{plan.goal}</strong>
+                      <span className="spec-range">{plan.diet}</span>
                     </div>
                   </div>
 
@@ -500,12 +647,13 @@ export default function DietPlan() {
 
                   <div className="plan-card-footer">
                     {isActive ? (
-                      <button className="btn-plan-active" disabled>
+                      <button type="button" className="btn-plan-active" disabled>
                         <Check size={16} />
                         <span>Currently Active</span>
                       </button>
                     ) : (
-                      <button 
+                      <button
+                        type="button"
                         className="btn-select-plan"
                         onClick={() => handleSelectPlan(plan)}
                       >
@@ -520,40 +668,48 @@ export default function DietPlan() {
           </div>
         </div>
 
-        {/* Curated Diet Recipes Section */}
+        {/* Curated Diet Recipes Tailored to Active Plan */}
         <div className="curated-diet-recipes-section">
           <div className="section-header-row">
             <div>
               <h2 className="section-title">Curated Recipes For {activePlan.name}</h2>
-              <p className="section-subtitle">Delicious high-nutrition dishes matching your active daily targets</p>
+              <p className="section-subtitle">
+                Matched to your {activePlan.diet} preference — click any dish for full ingredients &amp; preparation steps
+              </p>
             </div>
-            <Link to="/recipes?filter=diet" className="view-all-recipes-link">
+            <Link
+              to={`/recipes?${activePlan.filterQuery || 'filterKey=dietType&filterVal=veg'}`}
+              className="view-all-recipes-link"
+            >
               <span>View More Recipes</span>
               <ArrowRight size={15} />
             </Link>
           </div>
 
           <div className="diet-recipes-grid">
-            {CURATED_DIET_RECIPES.map((r) => (
-              <div 
-                key={r.id} 
+            {matchedRecipes.map((r) => (
+              <div
+                key={r.id}
                 className="diet-recipe-card"
-                onClick={() => navigate('/recipes')}
+                onClick={() => setActiveRecipeModal(r)}
               >
                 <div className="recipe-card-img-wrap">
-                  <img src={r.image} alt={r.title} className="recipe-card-img" />
+                  <CachedDietImage src={r.image} alt={r.title} className="recipe-card-img" />
                   <span className="recipe-cal-badge">{r.calories} kcal</span>
+                  <span className="recipe-slot-pill">{r.mealType}</span>
                 </div>
                 <div className="recipe-card-content">
                   <div className="recipe-meta-tags">
-                    {r.tags.map(t => (
+                    {r.tags.map((t) => (
                       <span key={t} className="recipe-tag-pill">{t}</span>
                     ))}
                   </div>
                   <h4 className="recipe-card-title">{r.title}</h4>
+                  <p className="recipe-card-sub">{r.subtitle}</p>
                   <div className="recipe-card-specs">
-                    <span><Clock size={14} /> {r.time} mins</span>
-                    <span><Dumbbell size={14} /> {r.protein} Protein</span>
+                    <span><Clock size={14} /> {r.time}m</span>
+                    <span><Dumbbell size={14} /> {r.protein} Prot</span>
+                    <span className="view-steps-cta">Steps &rarr;</span>
                   </div>
                 </div>
               </div>
@@ -562,22 +718,24 @@ export default function DietPlan() {
         </div>
       </div>
 
-      {/* Create New Plan Modal */}
+      {/* Create New Plan Modal (with Real Live Atwater Macro Preview) */}
       {showCreateModal && (
         <div className="diet-modal-overlay" onClick={() => setShowCreateModal(false)}>
-          <div className="diet-modal-card" onClick={e => e.stopPropagation()}>
+          <div className="diet-modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3>Create Custom Diet Plan</h3>
-              <button className="modal-close" onClick={() => setShowCreateModal(false)}><X size={18} /></button>
+              <button type="button" className="modal-close" onClick={() => setShowCreateModal(false)}>
+                <X size={18} />
+              </button>
             </div>
             <form onSubmit={handleCreatePlanSubmit} className="modal-body">
               <div className="form-group">
                 <label>Plan Name</label>
-                <input 
-                  type="text" 
-                  placeholder="e.g. Clean Energy Routine" 
+                <input
+                  type="text"
+                  placeholder="e.g. Clean Energy Routine"
                   value={newPlanName}
-                  onChange={e => setNewPlanName(e.target.value)}
+                  onChange={(e) => setNewPlanName(e.target.value)}
                   className="modal-text-input"
                   required
                 />
@@ -585,14 +743,14 @@ export default function DietPlan() {
 
               <div className="form-group">
                 <label>Health Goal</label>
-                <select 
+                <select
                   value={newPlanGoal}
-                  onChange={e => setNewPlanGoal(e.target.value)}
+                  onChange={(e) => setNewPlanGoal(e.target.value)}
                   className="modal-select-input"
                 >
                   <option value="Weight Loss">Weight Loss (Caloric Deficit)</option>
                   <option value="Muscle Gain">Muscle Gain (High Protein)</option>
-                  <option value="Balanced Health">Balanced Health & Longevity</option>
+                  <option value="Balanced Health">Balanced Health &amp; Longevity</option>
                   <option value="Blood Sugar Control">Blood Sugar Control (Low GI)</option>
                   <option value="Heart Health">Cardiovascular Heart Health</option>
                 </select>
@@ -600,9 +758,9 @@ export default function DietPlan() {
 
               <div className="form-group">
                 <label>Daily Calorie Target</label>
-                <select 
+                <select
                   value={newPlanCalories}
-                  onChange={e => setNewPlanCalories(e.target.value)}
+                  onChange={(e) => setNewPlanCalories(e.target.value)}
                   className="modal-select-input"
                 >
                   <option value="1200 - 1400 kcal/day">1200 - 1400 kcal/day (Intense Cut)</option>
@@ -614,24 +772,43 @@ export default function DietPlan() {
 
               <div className="form-group">
                 <label>Dietary Preference</label>
-                <select 
+                <select
                   value={newPlanDiet}
-                  onChange={e => setNewPlanDiet(e.target.value)}
+                  onChange={(e) => setNewPlanDiet(e.target.value)}
                   className="modal-select-input"
                 >
                   <option value="Vegetarian">Pure Vegetarian</option>
                   <option value="Vegan">Vegan (Plant Based)</option>
                   <option value="High Protein">High Protein Non-Veg / Mixed</option>
                   <option value="Keto">Keto (Low Carb)</option>
+                  <option value="Diabetic Friendly">Diabetic Friendly (Low GI)</option>
+                  <option value="Mediterranean">Mediterranean Heart Healthy</option>
                 </select>
               </div>
 
+              {/* Live Calculated Macro Preview */}
+              <div className="live-macro-preview-box">
+                <div className="preview-header">
+                  <span>Calculated Daily Breakdown (4P + 4C + 9F)</span>
+                  <strong>{liveCustomMacros.computedKcal} kcal</strong>
+                </div>
+                <div className="preview-chips">
+                  <span>🥩 Protein: <strong>{liveCustomMacros.protein}</strong></span>
+                  <span>🌾 Carbs: <strong>{liveCustomMacros.carbs}</strong></span>
+                  <span>🥑 Fat: <strong>{liveCustomMacros.fat}</strong></span>
+                </div>
+              </div>
+
               <div className="modal-actions-row">
-                <button type="button" className="btn-modal-cancel" onClick={() => setShowCreateModal(false)}>
+                <button
+                  type="button"
+                  className="btn-modal-cancel"
+                  onClick={() => setShowCreateModal(false)}
+                >
                   Cancel
                 </button>
                 <button type="submit" className="btn-modal-save">
-                  Save & Activate Plan
+                  Save &amp; Activate Plan
                 </button>
               </div>
             </form>
@@ -642,17 +819,19 @@ export default function DietPlan() {
       {/* Edit Goal Modal */}
       {showGoalModal && (
         <div className="diet-modal-overlay" onClick={() => setShowGoalModal(false)}>
-          <div className="diet-modal-card" onClick={e => e.stopPropagation()}>
+          <div className="diet-modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h3>Edit Diet Health Goal</h3>
-              <button className="modal-close" onClick={() => setShowGoalModal(false)}><X size={18} /></button>
+              <button type="button" className="modal-close" onClick={() => setShowGoalModal(false)}>
+                <X size={18} />
+              </button>
             </div>
             <form onSubmit={handleGoalSubmit} className="modal-body">
               <div className="form-group">
                 <label>Select Target Goal</label>
-                <select 
+                <select
                   value={newPlanGoal}
-                  onChange={e => setNewPlanGoal(e.target.value)}
+                  onChange={(e) => setNewPlanGoal(e.target.value)}
                   className="modal-select-input"
                 >
                   <option value="Weight Loss">Weight Loss</option>
@@ -665,7 +844,11 @@ export default function DietPlan() {
               </div>
 
               <div className="modal-actions-row">
-                <button type="button" className="btn-modal-cancel" onClick={() => setShowGoalModal(false)}>
+                <button
+                  type="button"
+                  className="btn-modal-cancel"
+                  onClick={() => setShowGoalModal(false)}
+                >
                   Cancel
                 </button>
                 <button type="submit" className="btn-modal-save">
@@ -676,7 +859,92 @@ export default function DietPlan() {
           </div>
         </div>
       )}
+
+      {/* Curated Diet Recipe Preparation Modal */}
+      {activeRecipeModal && (
+        <div className="diet-modal-overlay" onClick={() => setActiveRecipeModal(null)}>
+          <div className="diet-prep-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="prep-close-btn"
+              onClick={() => setActiveRecipeModal(null)}
+              aria-label="Close"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="diet-prep-hero">
+              <CachedDietImage
+                src={activeRecipeModal.image}
+                alt={activeRecipeModal.title}
+                className="diet-prep-hero-img"
+              />
+              <div className="diet-prep-hero-overlay">
+                <div className="diet-prep-tags">
+                  <span className="prep-pill">{activeRecipeModal.mealType}</span>
+                  <span className="prep-pill"><Clock size={12} /> {activeRecipeModal.time} mins</span>
+                  <span className={`prep-diet-pill ${activeRecipeModal.dietType}`}>
+                    {activeRecipeModal.dietType.toUpperCase()}
+                  </span>
+                </div>
+                <h2 className="diet-prep-title">{activeRecipeModal.title}</h2>
+                <p className="diet-prep-subtitle">{activeRecipeModal.subtitle}</p>
+              </div>
+            </div>
+
+            <div className="diet-prep-macros-bar">
+              <div className="prep-macro-cell">
+                <span className="pm-label">Energy (Atwater)</span>
+                <strong className="pm-val text-orange">{activeRecipeModal.calories} kcal</strong>
+                <span className="pm-formula">{activeRecipeModal.formula}</span>
+              </div>
+              <div className="prep-macro-cell">
+                <span className="pm-label">Protein</span>
+                <strong className="pm-val text-forest-green">{activeRecipeModal.protein}</strong>
+              </div>
+              <div className="prep-macro-cell">
+                <span className="pm-label">Carbs</span>
+                <strong className="pm-val">{activeRecipeModal.carbs}</strong>
+              </div>
+              <div className="prep-macro-cell">
+                <span className="pm-label">Fats</span>
+                <strong className="pm-val">{activeRecipeModal.fat}</strong>
+              </div>
+            </div>
+
+            <div className="diet-prep-body">
+              <div>
+                <h3 className="prep-heading">
+                  <Layers size={16} /> Required Ingredients
+                </h3>
+                <div className="prep-ing-grid">
+                  {activeRecipeModal.ingredients.map((ing, i) => (
+                    <div key={i} className="prep-ing-chip">
+                      <CheckCircle2 size={14} className="text-forest-green" />
+                      <span className="ing-label">{ing.name}</span>
+                      <span className="ing-qty">{ing.amount}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h3 className="prep-heading">
+                  <Sparkles size={16} /> Step-by-Step Preparation
+                </h3>
+                <div className="prep-steps-list">
+                  {activeRecipeModal.instructions.map((step, idx) => (
+                    <div key={idx} className="prep-step-row">
+                      <span className="prep-step-badge">{idx + 1}</span>
+                      <p>{step}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

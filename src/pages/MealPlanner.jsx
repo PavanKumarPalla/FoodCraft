@@ -156,6 +156,9 @@ export default function MealPlanner() {
     if (clean.includes('veg biryani') || clean.includes('pulav') || clean.includes('pulao')) {
       return hfMealImg('pulav.jpg');
     }
+    if (clean.includes('palak paneer')) {
+      return hfMealImg('palak_paneer.jpg');
+    }
     if (clean.includes('paneer')) {
       return hfMealImg('paneer_curry.jpg');
     }

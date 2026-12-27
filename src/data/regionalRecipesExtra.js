@@ -228,7 +228,7 @@ export const EXTRA_REGIONAL_RECIPES = {
     id: "north-palak-paneer",
     title: "Palak Paneer with Roti",
     subtitle: "Fresh Cottage Cheese Simmered in Vibrant Blanched Spinach Gravy",
-    image: "https://huggingface.co/datasets/pavankumarpalla/FoodCraft-Meal-Planner/resolve/main/images/paneer_curry.jpg",
+    image: "https://huggingface.co/datasets/pavankumarpalla/FoodCraft-Meal-Planner/resolve/main/images/palak_paneer.jpg",
     mealType: "Dinner",
     cuisine: "North Indian",
     dietType: "veg",
