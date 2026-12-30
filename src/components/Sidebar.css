@@ -1,4 +1,4 @@
-/* src/components/Sidebar.css */
+/* src/components/Sidebar.css — Deep Translucent iQOO Android 17 / OriginOS Liquid Crystal Glass */
 
 .foodcraft-sidebar {
   position: fixed;
@@ -6,9 +6,22 @@
   left: 0;
   bottom: 0;
   width: 240px;
-  background: #ffffff;
-  color: #1e293b;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.08), 0 0 1px rgba(0, 0, 0, 0.1);
+  background:
+    radial-gradient(circle at 22% 14%, rgba(16, 185, 129, 0.22) 0%, transparent 56%),
+    radial-gradient(circle at 82% 78%, rgba(14, 165, 233, 0.18) 0%, transparent 58%),
+    linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.58) 0%,
+      rgba(240, 253, 249, 0.38) 52%,
+      rgba(232, 250, 255, 0.46) 100%
+    );
+  backdrop-filter: blur(36px) saturate(215%) brightness(1.03);
+  -webkit-backdrop-filter: blur(36px) saturate(215%) brightness(1.03);
+  color: #0f172a;
+  box-shadow:
+    8px 0 32px rgba(15, 23, 42, 0.08),
+    inset -1px 0 2px rgba(255, 255, 255, 0.92),
+    inset 0 2px 2px rgba(255, 255, 255, 0.96);
   display: flex;
   flex-direction: column;
   z-index: 1000;
@@ -19,6 +32,7 @@
               opacity 0.25s ease;
   border-top-right-radius: 24px;
   border-bottom-right-radius: 24px;
+  border-right: 1.5px solid rgba(255, 255, 255, 0.9);
   overflow: hidden;
 }
 
@@ -41,7 +55,7 @@
 /* Header */
 .sidebar-header {
   padding: 1.25rem 1rem 1.15rem;
-  border-bottom: 1px solid #e2ebd8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72);
   display: flex;
   align-items: center;
   position: relative;
@@ -106,9 +120,9 @@
   gap: 0.75rem;
   padding: 0.65rem 0.85rem;
   background: transparent;
-  border: none;
-  border-radius: 12px;
-  color: #334155;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: #1e293b;
   font-size: 0.92rem;
   font-weight: 600;
   text-align: left;
@@ -118,15 +132,20 @@
 }
 
 .sidebar-menu-item:hover {
-  background: #f1f5f9;
+  background: rgba(255, 255, 255, 0.56);
+  border-color: rgba(255, 255, 255, 0.88);
   color: #0f172a;
-  transform: translateX(4px);
+  transform: translateX(3px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
 }
 
 .sidebar-menu-item.active {
-  background: #14532d;
+  background: linear-gradient(135deg, #14532d 0%, #16a34a 100%);
+  border-color: rgba(255, 255, 255, 0.35);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(20, 83, 45, 0.28);
+  box-shadow:
+    0 6px 18px rgba(20, 83, 45, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .item-icon-wrapper {
@@ -164,8 +183,10 @@
     transform: translateX(0) !important;
     opacity: 1 !important;
     visibility: visible !important;
-    box-shadow: 2px 0 16px rgba(0, 0, 0, 0.04);
-    border-right: 1.5px solid #e2ebd8;
+    box-shadow:
+      6px 0 28px rgba(15, 23, 42, 0.06),
+      inset -1px 0 2px rgba(255, 255, 255, 0.92);
+    border-right: 1.5px solid rgba(255, 255, 255, 0.9);
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
     z-index: 105;
@@ -205,26 +226,28 @@
 }
 
 .sidebar-logout-item:hover {
-  background: #fef2f2;
-  color: #ef4444;
+  background: rgba(254, 226, 226, 0.72);
+  border-color: rgba(254, 202, 202, 0.9);
+  color: #dc2626;
 }
 
 .sidebar-logout-item:hover .menu-icon {
-  color: #ef4444;
+  color: #dc2626;
 }
 
 .sidebar-login-item {
   margin-top: 0.25rem;
-  background: #f0fdf4;
-  color: #16a34a;
+  background: rgba(220, 252, 231, 0.55);
+  border-color: rgba(255, 255, 255, 0.85);
+  color: #15803d;
 }
 
 /* Bottom Banner: Good Food. Good Mood! 💚 */
 .sidebar-bottom-banner {
   margin-top: auto;
-  padding: 1.75rem 1rem 1.4rem;
-  background: linear-gradient(180deg, rgba(240, 253, 244, 0.05) 0%, rgba(220, 252, 231, 0.35) 40%, rgba(187, 247, 208, 0.55) 100%);
-  border-top: 1px solid rgba(22, 163, 74, 0.08);
+  padding: 1.65rem 1rem 1.35rem;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(209, 250, 229, 0.42) 48%, rgba(167, 243, 208, 0.55) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.72);
   position: relative;
   overflow: hidden;
 }
@@ -293,7 +316,7 @@
   min-height: 100vh;
   width: 100%;
   position: relative;
-  background-color: #fafdf7;
+  background: linear-gradient(135deg, #c6f3dc 0%, #d4f5f3 34%, #c6e4ff 68%, #dcf6c9 100%);
 }
 
 .app-content-body {
@@ -378,12 +401,15 @@
 }
 
 .sidebar-modal-card {
-  background: #ffffff;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.9) 0%, rgba(240, 253, 244, 0.86) 100%);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
   color: #0f172a;
-  border-radius: 20px;
+  border-radius: 24px;
   max-width: 480px;
   width: 100%;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 24px 50px rgba(15, 23, 42, 0.22);
   overflow: hidden;
   animation: scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
