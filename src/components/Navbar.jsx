@@ -3,7 +3,7 @@ import React from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { 
   Heart, Search, ChefHat, Calendar, Camera, Menu, Utensils, 
-  User, Compass, Sparkles
+  User, Sparkles
 } from 'lucide-react';
 import { useFoodCraft } from '../context/FoodCraftContext';
 import './Navbar.css';
@@ -69,10 +69,6 @@ export default function Navbar() {
           <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             <Utensils size={15} />
             <span>Home</span>
-          </NavLink>
-          <NavLink to="/explore" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            <Compass size={15} />
-            <span>Explore</span>
           </NavLink>
           <NavLink to="/scan" className={({ isActive }) => `nav-link nav-link-highlight ${isActive ? 'active' : ''}`}>
             <Camera size={15} />

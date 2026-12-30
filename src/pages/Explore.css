@@ -9,6 +9,12 @@
   padding-bottom: 5rem;
 }
 
+.explore-sections-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
 .explore-header {
   text-align: center;
   max-width: 720px;
@@ -56,11 +62,11 @@
   gap: 1.15rem;
 }
 
-.section-header {
+.explore-section .section-header {
   margin-bottom: 0.25rem;
 }
 
-.section-title {
+.explore-section .section-title {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -82,7 +88,7 @@
   color: #15803d;
 }
 
-.section-subtitle {
+.explore-section .section-subtitle {
   font-size: 0.9rem;
   color: #64748b;
   margin: 0;

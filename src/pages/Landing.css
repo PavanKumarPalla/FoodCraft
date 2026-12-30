@@ -605,6 +605,12 @@
   max-width: 420px;
 }
 
+/* ── 3. Explore Culinary Content Embedded on Home ── */
+.home-explore-section {
+  position: relative;
+  width: 100%;
+}
+
 /* ── 3. Interactive Feature Cards (Cards 1 & 2) ── */
 .feature-cards-section {
   position: relative;

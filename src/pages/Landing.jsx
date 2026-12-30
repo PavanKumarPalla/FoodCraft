@@ -1,48 +1,27 @@
 // src/pages/Landing.jsx
-import React, { useState, useMemo, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
 import { 
   Search, 
-  Camera, 
   Sparkles, 
   Heart, 
   ChefHat, 
-  ClipboardList, 
-  Upload, 
   Leaf, 
   Zap, 
-  CheckCircle2, 
-  Menu, 
   X, 
-  Utensils, 
-  ArrowRight,
-  Clock,
-  Flame,
-  Info,
-  SlidersHorizontal,
-  User,
-  Plus
+  Utensils
 } from 'lucide-react';
 import { useFoodCraft } from '../context/FoodCraftContext';
-import { matchRecipeIngredients } from '../utils/ingredientMatcher';
 import RecipeCard from '../components/RecipeCard';
+import ExploreSections from '../components/ExploreSections';
 import './Landing.css';
 
 export default function Landing() {
   const { 
     recipes, 
-    favorites, 
-    token, 
-    currentUser, 
-    userProfile, 
-    setScannedIngredients,
-    isSidebarOpen,
-    toggleSidebar
+    isSidebarOpen
   } = useFoodCraft();
-  const navigate = useNavigate();
 
-  // Navigation & Drawer States
-  const [activeNav, setActiveNav] = useState('home');
+  // Modal States
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [showTipsModal, setShowTipsModal] = useState(false);
   const [showContactModal, setShowContactModal] = useState(false);
@@ -53,21 +32,6 @@ export default function Landing() {
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [searchExecuted, setSearchExecuted] = useState(false);
-
-  // Card 1: Ingredient Input State
-  const [ingredientInput, setIngredientInput] = useState('');
-  const [ingredientsList, setIngredientsList] = useState(['Tomato', 'Onion', 'Bell Pepper']);
-  const [uploadedImagePreview, setUploadedImagePreview] = useState(null);
-  const fileInputRef = useRef(null);
-
-  // Card 2: Diet Plan Selects State
-  const [selectedDiet, setSelectedDiet] = useState('Vegetarian');
-  const [selectedGoal, setSelectedGoal] = useState('Weight Loss');
-  const [selectedMeal, setSelectedMeal] = useState('Dinner');
-  const [dietResults, setDietResults] = useState(null);
-
-  // Quick suggestions for ingredients
-  const quickSuggestions = ['Garlic', 'Chicken', 'Potato', 'Spinach', 'Egg', 'Paneer', 'Cheese'];
 
   // Handle Search Submission against Hugging Face / RecipeNLG Dataset
   const handleSearchSubmit = async (queryText) => {
@@ -149,68 +113,6 @@ export default function Landing() {
       }, 100);
     }
   };
-
-  // Add Ingredient Tag
-  const handleAddIngredient = (itemToAdd) => {
-    const val = (itemToAdd || ingredientInput).trim();
-    if (val && !ingredientsList.some(i => i.toLowerCase() === val.toLowerCase())) {
-      setIngredientsList([...ingredientsList, val]);
-      setIngredientInput('');
-    }
-  };
-
-  const handleRemoveIngredient = (itemToRemove) => {
-    setIngredientsList(ingredientsList.filter(i => i !== itemToRemove));
-  };
-
-  // Trigger Recipe Search from Ingredients Card
-  const handleDetectIngredients = () => {
-    if (ingredientsList.length > 0) {
-      setScannedIngredients(ingredientsList);
-      navigate(`/recipes?q=${encodeURIComponent(ingredientsList.join(', '))}`);
-    } else {
-      navigate('/scan');
-    }
-  };
-
-  // Handle Photo Upload in Card 1
-  const handlePhotoUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        setUploadedImagePreview(reader.result);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  // Trigger Diet Recipe Search from Card 2
-  const handleGetDietRecipes = () => {
-    const matched = recipes.filter(r => {
-      const dietMatch = selectedDiet === 'Vegetarian' ? r.dietType === 'veg' :
-                         selectedDiet === 'Vegan' ? (r.dietType === 'veg' && !r.title.toLowerCase().includes('paneer') && !r.title.toLowerCase().includes('cheese')) :
-                         selectedDiet === 'High-Protein' ? (r.healthTags || []).includes('High Protein') || parseInt(r.protein || 0) >= 20 :
-                         true;
-      return dietMatch;
-    });
-
-    setDietResults({
-      diet: selectedDiet,
-      goal: selectedGoal,
-      meal: selectedMeal,
-      recipes: matched.slice(0, 6)
-    });
-
-    setTimeout(() => {
-      const el = document.getElementById('diet-results-section');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
-  };
-
-  const isLoggedIn = Boolean(token && currentUser);
-  const displayName = currentUser?.name || userProfile?.name || 'Chef';
-  const firstName = displayName.trim().split(' ')[0] || 'Chef';
 
   return (
     <div className={`home-layout-wrapper ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
@@ -348,333 +250,12 @@ export default function Landing() {
           </section>
         )}
 
-        {/* ── 3. Interactive Feature Cards (Ingredient Detection & Diet Plan) ── */}
-        <section className="feature-cards-section" id="feature-cards-section">
-          <div className="feature-cards-grid">
-            {/* ── Card 1: Ingredient Detection & Recipe Recommendation ── */}
-            <div className="feature-box card-green-theme">
-              {/* Header */}
-              <div className="feature-box-header">
-                <div className="feature-badge-icon badge-green">
-                  <Camera size={24} />
-                </div>
-                <div className="feature-header-text">
-                  <h2 className="feature-box-title">Ingredient Detection & Recipe Recommendation</h2>
-                  <p className="feature-box-subtitle">
-                    Upload a photo of your fridge or enter ingredients, and let FoodCraft find the best recipes!
-                  </p>
-                </div>
-              </div>
-
-              {/* Main Content: Controls Left, Realistic Basket Right */}
-              <div className="feature-box-body">
-                <div className="feature-controls-col">
-                  {/* Sub-box 1: Upload Image or Drag & Drop */}
-                  <div 
-                    className={`upload-dropzone ${uploadedImagePreview ? 'has-preview' : ''}`}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <input 
-                      type="file" 
-                      ref={fileInputRef} 
-                      accept="image/*" 
-                      className="hidden-file-input" 
-                      onChange={handlePhotoUpload}
-                    />
-                    {uploadedImagePreview ? (
-                      <div className="upload-preview-container">
-                        <img src={uploadedImagePreview} alt="Uploaded produce" className="uploaded-thumbnail" />
-                        <div className="preview-overlay">
-                          <span className="preview-status">Photo Ready to Scan</span>
-                          <button 
-                            className="btn-quick-scan"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigate('/scan');
-                            }}
-                          >
-                            Scan with YOLOv8 →
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="dropzone-empty-state">
-                        <div className="upload-cloud-icon">
-                          <Upload size={24} />
-                        </div>
-                        <span className="upload-main-text">Upload Image</span>
-                        <span className="upload-sub-text">or drag & drop</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* OR Divider */}
-                  <div className="or-divider-pill">
-                    <span className="or-text">OR</span>
-                  </div>
-
-                  {/* Sub-box 2: Enter Ingredients Input & Tags */}
-                  <div className="manual-ingredients-box">
-                    <div className="ingredient-input-row">
-                      <input
-                        type="text"
-                        className="ingredient-text-input"
-                        placeholder="Enter ingredients (e.g. tomato, onion, cheese)"
-                        value={ingredientInput}
-                        onChange={(e) => setIngredientInput(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            handleAddIngredient();
-                          }
-                        }}
-                      />
-                      <button 
-                        type="button" 
-                        className="btn-add-ing" 
-                        onClick={() => handleAddIngredient()}
-                        title="Add Ingredient"
-                      >
-                        <Plus size={16} />
-                      </button>
-                    </div>
-
-                    {/* Tag Pills */}
-                    <div className="ingredient-pills-wrap">
-                      {ingredientsList.map(item => (
-                        <span key={item} className="ingredient-pill">
-                          <span>{item}</span>
-                          <button 
-                            type="button" 
-                            className="pill-remove-btn" 
-                            onClick={() => handleRemoveIngredient(item)}
-                          >
-                            ×
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Quick Add Suggestions */}
-                    <div className="quick-suggestions-row">
-                      <span className="quick-label">Quick add:</span>
-                      {quickSuggestions.slice(0, 4).map(s => (
-                        <button
-                          key={s}
-                          type="button"
-                          className="quick-chip"
-                          onClick={() => handleAddIngredient(s)}
-                        >
-                          +{s}
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Action Button */}
-                    <button 
-                      type="button" 
-                      className="btn-feature-primary btn-green"
-                      onClick={handleDetectIngredients}
-                      id="home-detect-recipes-btn"
-                    >
-                      <Search size={17} />
-                      <span>Detect & Get Recipes →</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Right Visual: Realistic Produce Basket */}
-                <div className="feature-visual-col">
-                  <div className="produce-basket-card">
-                    <img
-                      src="/images/produce_basket.jpg"
-                      alt="Fresh Fruit & Vegetable Produce Basket"
-                      className="produce-basket-img"
-                      onError={(e) => {
-                        e.target.src = 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=800&q=80';
-                      }}
-                    />
-                    <div className="basket-floating-tag tag-top">
-                      <span className="dot-pulse-green" />
-                      <span>Fresh Whole Produce</span>
-                    </div>
-                    <div className="basket-floating-tag tag-bottom">
-                      <span>YOLOv8 Ingredient AI</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* ── Card 2: Diet Plan-Based Recipe Recommendation ── */}
-            <div className="feature-box card-orange-theme">
-              {/* Header */}
-              <div className="feature-box-header">
-                <div className="feature-badge-icon badge-orange">
-                  <Heart size={24} />
-                </div>
-                <div className="feature-header-text">
-                  <h2 className="feature-box-title">Diet Plan-Based Recipe Recommendation</h2>
-                  <p className="feature-box-subtitle">
-                    Choose your diet and health goal to get personalized recipe suggestions!
-                  </p>
-                </div>
-              </div>
-
-              {/* Main Content: Selects Left, Realistic Salad & Checklist Right */}
-              <div className="feature-box-body">
-                <div className="feature-controls-col">
-                  {/* Select Controls Grid */}
-                  <div className="diet-selects-grid">
-                    <div className="select-field-group">
-                      <label className="select-label">Diet Preference</label>
-                      <select 
-                        className="diet-select-dropdown"
-                        value={selectedDiet}
-                        onChange={(e) => setSelectedDiet(e.target.value)}
-                        id="home-diet-preference-select"
-                      >
-                        <option value="Vegetarian">Vegetarian</option>
-                        <option value="Vegan">Vegan</option>
-                        <option value="High-Protein">High-Protein</option>
-                        <option value="Keto / Low-Carb">Keto / Low-Carb</option>
-                        <option value="Gluten-Free">Gluten-Free</option>
-                        <option value="Non-Veg">Non-Vegetarian</option>
-                        <option value="Mediterranean">Mediterranean</option>
-                      </select>
-                    </div>
-
-                    <div className="select-field-group">
-                      <label className="select-label">Health Goal</label>
-                      <select 
-                        className="diet-select-dropdown"
-                        value={selectedGoal}
-                        onChange={(e) => setSelectedGoal(e.target.value)}
-                        id="home-health-goal-select"
-                      >
-                        <option value="Weight Loss">Weight Loss</option>
-                        <option value="Muscle Gain">Muscle Gain (Gym)</option>
-                        <option value="Balanced Diet">Balanced Diet</option>
-                        <option value="Energy Boost">Energy Boost</option>
-                        <option value="Low Sugar">Low Sugar / Diabetic</option>
-                        <option value="Heart Healthy">Heart Healthy (Low Salt)</option>
-                      </select>
-                    </div>
-
-                    <div className="select-field-group">
-                      <label className="select-label">Meal Type</label>
-                      <select 
-                        className="diet-select-dropdown"
-                        value={selectedMeal}
-                        onChange={(e) => setSelectedMeal(e.target.value)}
-                        id="home-meal-type-select"
-                      >
-                        <option value="Dinner">Dinner</option>
-                        <option value="Lunch">Lunch</option>
-                        <option value="Breakfast">Breakfast</option>
-                        <option value="Snack">Snacks & Smoothies</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Summary Micro Badge */}
-                  <div className="diet-summary-pill">
-                    <CheckCircle2 size={15} className="text-orange" />
-                    <span>Selected: <strong>{selectedDiet}</strong> for <strong>{selectedGoal}</strong> ({selectedMeal})</span>
-                  </div>
-
-                  {/* Action Button */}
-                  <button 
-                    type="button" 
-                    className="btn-feature-primary btn-orange"
-                    onClick={handleGetDietRecipes}
-                    id="home-get-diet-recipes-btn"
-                  >
-                    <Utensils size={17} />
-                    <span>Get Diet Recipes →</span>
-                  </button>
-
-                  <div className="quick-plan-link-row">
-                    <span>Need a complete 7-day schedule?</span>
-                    <Link to="/meal-planner" className="inline-link-bold">Open Daily Meal Planner →</Link>
-                  </div>
-                </div>
-
-                {/* Right Visual: Realistic Salad & Clipboard Checklist */}
-                <div className="feature-visual-col">
-                  <div className="diet-plan-visual-card">
-                    {/* Realistic Clipboard Checklist */}
-                    <div className="clipboard-sheet">
-                      <div className="clipboard-clip" />
-                      <div className="clipboard-header">
-                        <span className="clipboard-title">Diet Plan</span>
-                      </div>
-                      <div className="clipboard-checklist">
-                        <div className="check-row">
-                          <CheckCircle2 size={16} className="check-icon-orange" />
-                          <span>Healthy</span>
-                        </div>
-                        <div className="check-row">
-                          <CheckCircle2 size={16} className="check-icon-orange" />
-                          <span>Balanced</span>
-                        </div>
-                        <div className="check-row">
-                          <CheckCircle2 size={16} className="check-icon-orange" />
-                          <span>Nutritious</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Realistic Salad Bowl */}
-                    <div className="salad-bowl-container">
-                      <img
-                        src="/images/diet_salad.jpg"
-                        alt="Fresh Healthy Mediterranean Salad Bowl"
-                        className="diet-salad-img"
-                        onError={(e) => {
-                          e.target.src = 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80';
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+        {/* ── 3. Explore Culinary Universes (Moved onto Home) ── */}
+        <section className="home-explore-section" id="home-explore-section">
+          <ExploreSections />
         </section>
 
-        {/* ── 4. Diet Recipe Results Section (If Clicked) ── */}
-        {dietResults && (
-          <section className="search-results-section animate-fade-in" id="diet-results-section">
-            <div className="search-results-header">
-              <div className="results-title-group">
-                <span className="badge badge-match">Tailored Diet Recipes</span>
-                <h2>
-                  {dietResults.diet} recipes for {dietResults.goal}
-                </h2>
-                <p className="results-subtitle">
-                  Balanced {dietResults.meal} options meeting macro targets
-                </p>
-              </div>
-              <button 
-                className="close-results-btn"
-                onClick={() => setDietResults(null)}
-                title="Dismiss Results"
-              >
-                <X size={18} />
-                <span>Close</span>
-              </button>
-            </div>
-
-            <div className="results-recipe-grid">
-              {dietResults.recipes.map(recipe => (
-                <RecipeCard key={recipe.id} recipe={recipe} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* ── 5. Why FoodCraft? Ribbon Strip ── */}
+        {/* ── 4. Why FoodCraft? Ribbon Strip ── */}
         <section className="why-foodcraft-ribbon">
           <div className="why-ribbon-container">
             <div className="why-title-wrapper">
