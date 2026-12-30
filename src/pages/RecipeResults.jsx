@@ -79,7 +79,7 @@ export default function RecipeResults() {
                 mealType: 'Dinner',
                 rating: 4.8,
                 reviewsCount: 95,
-                healthTags: ['AI Matched', 'Vector Search'],
+                healthTags: ['Smart Match', 'Vector Search'],
               }));
               setAiRecipes(mapped);
             }

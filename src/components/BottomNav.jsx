@@ -37,7 +37,7 @@ export default function BottomNav() {
           <span className="tab-label">Explore</span>
         </NavLink>
 
-        {/* Center Prominent AI Scan Button */}
+        {/* Center Prominent Scan Button */}
         <NavLink 
           to="/scan" 
           className={({ isActive }) => `bottom-tab bottom-tab-center ${isActive ? 'active' : ''}`}
@@ -46,7 +46,7 @@ export default function BottomNav() {
           <div className="center-button-glow">
             <Camera size={24} />
           </div>
-          <span className="tab-label-center">AI Scan</span>
+          <span className="tab-label-center">Scan</span>
         </NavLink>
 
         {/* Meal Plan */}

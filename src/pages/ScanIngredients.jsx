@@ -185,7 +185,7 @@ export default function ScanIngredients() {
   const runYoloDetection = async (base64Image) => {
     setIsScanning(true);
     setBackendError(null);
-    setStatusMessage('Analyzing photo with AI vision engine (first request may take up to 60s while server wakes up)...');
+    setStatusMessage('Analyzing photo with Vision Engine (first request may take up to 60s while server wakes up)...');
 
     try {
       // 1. Check if backend (FastAPI / Express AI proxy) is available
@@ -277,7 +277,7 @@ export default function ScanIngredients() {
         );
         setDetectedBoxes(validBoxes);
         setPhotoIngredients(backendData.unique_ingredients);
-        setStatusMessage(`Recognized ${backendData.count} food item${backendData.count > 1 ? 's' : ''} with ${backendData.model || 'AI Vision Engine'}`);
+        setStatusMessage(`Recognized ${backendData.count} food item${backendData.count > 1 ? 's' : ''} with ${backendData.model || 'Vision Engine'}`);
         return;
       }
 
@@ -1088,7 +1088,7 @@ export default function ScanIngredients() {
           id="scan-tab-image"
         >
           <Camera size={18} />
-          <span>Image Recognition (Vision AI)</span>
+          <span>Image Recognition (Vision)</span>
         </button>
       </div>
 
@@ -1552,7 +1552,7 @@ export default function ScanIngredients() {
           <span className="pipeline-step-num">01</span>
           <div>
             <strong>Enter or Snap Fridge</strong>
-            <p>Type pantry items or use live Vision AI camera &amp; upload</p>
+            <p>Type pantry items or use live Vision camera &amp; upload</p>
           </div>
         </div>
         <div className="pipeline-glass-pill">

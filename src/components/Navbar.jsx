@@ -59,7 +59,7 @@ export default function Navbar() {
                 <span className="brand-food">Food</span>
                 <span className="brand-craft">Craft</span>
               </span>
-              <span className="brand-badge">AI 2.2M+</span>
+              <span className="brand-badge">2.2M+ Recipes</span>
             </div>
           </Link>
         </div>

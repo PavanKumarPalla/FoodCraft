@@ -70,7 +70,7 @@ export default function Landing() {
               protein: '24g',
               dietType: 'veg',
               cuisine: 'RecipeNLG',
-              healthTags: ['Hugging Face', 'AI Matched']
+              healthTags: ['Hugging Face', 'Smart Match']
             }));
           }
         }
@@ -379,7 +379,7 @@ export default function Landing() {
               <p>We'd love to hear your feedback, feature ideas, and recipe requests!</p>
               <div className="contact-info-box">
                 <p><strong>Support Email:</strong> foodcraft975@gmail.com</p>
-                <p><strong>Platform:</strong> Food Craft AI 2.2M+ Edition</p>
+                <p><strong>Platform:</strong> Food Craft 2.2M+ Edition</p>
                 <p><strong>Hours:</strong> Mon - Sat, 9:00 AM - 8:00 PM IST</p>
               </div>
             </div>
