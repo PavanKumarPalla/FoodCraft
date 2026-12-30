@@ -1048,12 +1048,19 @@ export default function ScanIngredients() {
     navigate('/recipes');
   };
 
-  const QUICK_SUGGESTIONS = [
-    "Garlic", "Onions", "Basmati Rice", "Chicken Breast", "Broccoli", "Ginger", "Curd / Yogurt", "Potatoes"
+  const QUICK_GROUPS = [
+    {
+      label: 'Vegetables & Aromatics',
+      items: ['Tomatoes', 'Onions', 'Garlic', 'Ginger', 'Potatoes', 'Spinach', 'Broccoli', 'Bell Pepper'],
+    },
+    {
+      label: 'Proteins, Dairy & Grains',
+      items: ['Paneer', 'Chicken Breast', 'Eggs', 'Curd / Yogurt', 'Basmati Rice', 'Moong Dal'],
+    },
   ];
 
   return (
-    <div className="scan-page page-wrapper liquid-glass-scan">
+    <div className="scan-page liquid-glass-scan">
       {/* Static GPU-friendly Liquid Glass Ambient Orbs */}
       <div className="liquid-glass-ambient" aria-hidden="true">
         <span className="liquid-orb liquid-orb-1" />
@@ -1062,8 +1069,9 @@ export default function ScanIngredients() {
         <span className="liquid-orb liquid-orb-4" />
       </div>
 
-      {/* Tabs */}
-      <div className="scan-tabs-nav glass-panel">
+      <div className="scan-inner-shell">
+        {/* Tabs */}
+        <div className="scan-tabs-nav glass-panel">
         <button
           type="button"
           className={`scan-tab-btn ${activeTab === 'text' ? 'active' : ''}`}
@@ -1332,21 +1340,49 @@ export default function ScanIngredients() {
               </form>
 
               {/* Quick Suggestions */}
-              <div className="quick-suggestions-section">
-                <span className="suggestions-title">Quick Add Popular Items:</span>
-                <div className="suggestions-list">
-                  {QUICK_SUGGESTIONS.map((item, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      className="suggestion-chip"
-                      onClick={() => handleQuickAdd(item)}
-                    >
-                      + {item}
-                    </button>
-                  ))}
-                </div>
+              <div className="quick-suggestions-groups">
+                {QUICK_GROUPS.map((group) => (
+                  <div key={group.label} className="quick-suggestions-section">
+                    <span className="suggestions-title">{group.label}</span>
+                    <div className="suggestions-list">
+                      {group.items.map((item) => {
+                        const alreadyAdded = textIngredients.some(
+                          (x) => x.toLowerCase() === item.toLowerCase()
+                        );
+                        return (
+                          <button
+                            key={item}
+                            type="button"
+                            className={`suggestion-chip ${alreadyAdded ? 'added' : ''}`}
+                            onClick={() => handleQuickAdd(item)}
+                          >
+                            {alreadyAdded ? '✓ ' : '+ '}
+                            {item}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
+
+              {/* Compact Vision AI Shortcut */}
+              <button
+                type="button"
+                className="vision-switch-banner"
+                onClick={() => setActiveTab('image')}
+              >
+                <div className="vision-switch-left">
+                  <span className="vision-switch-icon">
+                    <Camera size={18} />
+                  </span>
+                  <div className="vision-switch-text">
+                    <strong>Have a fridge or dish photo instead?</strong>
+                    <span>Detect items automatically with YOLOv8 &amp; Llama-3.2 Vision</span>
+                  </div>
+                </div>
+                <ArrowRight size={17} />
+              </button>
             </div>
           )}
         </div>
@@ -1440,8 +1476,8 @@ export default function ScanIngredients() {
               </button>
             )}
 
-            {/* Live Matched Recipes Preview with Have vs. Missing Breakdown */}
-            {matchedRecipesPreview.length > 0 && (
+            {/* Live Matched Recipes Preview or Glass Empty Guide */}
+            {matchedRecipesPreview.length > 0 ? (
               <div className="matched-preview-container">
                 <div className="matched-preview-header">
                   <div className="preview-header-title">
@@ -1479,6 +1515,16 @@ export default function ScanIngredients() {
                   ))}
                 </div>
               </div>
+            ) : (
+              <div className="matched-empty-glass">
+                <div className="matched-empty-head">
+                  <Sparkles size={16} className="text-primary" />
+                  <span>Live SBERT + FAISS Recipe Match</span>
+                </div>
+                <p>
+                  Add any ingredient or scan a photo to preview matching dishes with exact <strong>You Have</strong> vs. <strong>Missing</strong> items instantly.
+                </p>
+              </div>
             )}
 
             {/* Action CTA */}
@@ -1498,6 +1544,32 @@ export default function ScanIngredients() {
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Slim Liquid Glass How-It-Works Flow Strip */}
+      <div className="scan-pipeline-strip">
+        <div className="pipeline-glass-pill">
+          <span className="pipeline-step-num">01</span>
+          <div>
+            <strong>Enter or Snap Fridge</strong>
+            <p>Type pantry items or use live Vision AI camera &amp; upload</p>
+          </div>
+        </div>
+        <div className="pipeline-glass-pill">
+          <span className="pipeline-step-num">02</span>
+          <div>
+            <strong>YOLOv8 + Llama-3.2 Vision</strong>
+            <p>Extracts bounding boxes &amp; verified food ingredients</p>
+          </div>
+        </div>
+        <div className="pipeline-glass-pill">
+          <span className="pipeline-step-num">03</span>
+          <div>
+            <strong>2.2M+ RecipeNLG Match</strong>
+            <p>Ranks dishes via Sentence-BERT + FAISS vector similarity</p>
+          </div>
+        </div>
+      </div>
       </div>
     </div>
   );
