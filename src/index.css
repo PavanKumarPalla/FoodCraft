@@ -296,13 +296,12 @@ input, textarea, select {
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
   transform: skewX(-20deg);
-  animation: shine 3.5s infinite;
+  pointer-events: none;
+  transition: transform 0.55s ease;
 }
 
-@keyframes shine {
-  0% { left: -100%; }
-  25% { left: 150%; }
-  100% { left: 150%; }
+.btn-glow:hover::after {
+  transform: translate3d(320%, 0, 0) skewX(-20deg);
 }
 
 /* Dietary & Feature Badges */
@@ -386,12 +385,26 @@ input, textarea, select {
   color: var(--primary-light);
 }
 
-/* Fade in animations */
+/* Smooth GPU-composited Route & Section Entrance (opacity-only avoids re-blurring glass surfaces mid-frame) */
+@keyframes routeSmoothIn {
+  from {
+    opacity: 0.01;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.route-smooth-enter {
+  animation: routeSmoothIn 0.2s ease-out both;
+  will-change: opacity;
+}
+
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.4s ease-out forwards;
+  animation: fadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

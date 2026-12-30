@@ -36,21 +36,21 @@ function LayoutWrapper() {
 
   return (
     <div className={`app-container ${isAuthPage ? 'auth-layout' : 'docked-layout'} ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
-      {/* Universal Left Sidebar - Rendered on ALL pages except /login and /register */}
+      {/* Universal Left Sidebar */}
       {!isAuthPage && (
-        <Sidebar 
-          isOpen={isSidebarOpen} 
-          onClose={closeSidebar} 
-          docked={true}
+        <Sidebar
+          isOpen={isSidebarOpen}
+          onClose={closeSidebar}
         />
       )}
 
-      {/* Main Routed Page Content */}
-      <div className={`app-content-body ${!isAuthPage && isSidebarOpen ? 'with-sidebar' : 'full-width'}`}>
+      {/* Main Routed Page Content (fixed full width for zero-reflow 60fps transitions) */}
+      <div className="app-content-body full-width">
         {/* Universal Top Header - Rendered on ALL pages except /login and /register */}
         {!isAuthPage && <Navbar />}
 
         <main className={`main-content ${isAuthPage ? 'auth-main' : 'docked-main'}`}>
+          <div key={location.pathname} className="route-smooth-enter">
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<PublicAuthRoute><Login /></PublicAuthRoute>} />
@@ -84,6 +84,7 @@ function LayoutWrapper() {
             
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </div>
         </main>
 
         {/* Mobile Floating Bottom Bar (hidden on auth pages) */}

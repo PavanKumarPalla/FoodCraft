@@ -76,27 +76,41 @@
   }
 }
 
-/* Liquid Glass Shared Surface */
+/* Liquid Glass Shared Surface: hero + dashboard get live GPU blur; repeating grid cards use fast frosted translucent glass */
 .diet-hero-banner,
 .diet-card,
-.meal-planner-callout-banner,
-.diet-plan-item-card,
-.diet-recipe-card {
+.meal-planner-callout-banner {
   position: relative;
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.66) 0%,
-    rgba(255, 255, 255, 0.38) 52%,
-    rgba(240, 253, 249, 0.52) 100%
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.42) 52%,
+    rgba(240, 253, 249, 0.56) 100%
   );
-  backdrop-filter: blur(20px) saturate(190%);
-  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
   border: 1.5px solid rgba(255, 255, 255, 0.88);
   box-shadow:
     0 16px 38px rgba(15, 23, 42, 0.07),
     0 4px 12px rgba(16, 185, 129, 0.06),
     inset 0 2px 2px rgba(255, 255, 255, 0.96),
     inset 1.5px 0 2px rgba(255, 255, 255, 0.7);
+}
+
+.diet-plan-item-card,
+.diet-recipe-card {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.76) 0%,
+    rgba(255, 255, 255, 0.56) 52%,
+    rgba(240, 253, 249, 0.68) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 14px 32px rgba(15, 23, 42, 0.06),
+    0 4px 12px rgba(16, 185, 129, 0.06),
+    inset 0 2px 2px rgba(255, 255, 255, 0.96);
 }
 
 /* Toast Message */

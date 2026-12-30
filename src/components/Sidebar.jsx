@@ -27,10 +27,7 @@ export default function Sidebar({ isOpen: propIsOpen, onClose: propOnClose, dock
 
   const handleNavClick = (path) => {
     navigate(path);
-    // On mobile devices, close the drawer after selection; on desktop keep docked sidebar
-    if (onClose && typeof window !== 'undefined' && window.innerWidth < 1024) {
-      onClose();
-    }
+    if (onClose) onClose();
   };
 
   const handleLogout = () => {
@@ -41,9 +38,7 @@ export default function Sidebar({ isOpen: propIsOpen, onClose: propOnClose, dock
       localStorage.removeItem('foodcraft_user');
       window.location.reload();
     }
-    if (onClose && typeof window !== 'undefined' && window.innerWidth < 1024) {
-      onClose();
-    }
+    if (onClose) onClose();
     navigate('/');
   };
 
@@ -104,15 +99,22 @@ export default function Sidebar({ isOpen: propIsOpen, onClose: propOnClose, dock
 
   return (
     <>
-      {/* Backdrop for mobile / drawer */}
-      {isOpen && <div className="sidebar-backdrop" onClick={onClose} />}
+      {/* Backdrop */}
+      <div
+        className={`sidebar-backdrop ${isOpen ? 'open' : ''}`}
+        onClick={onClose}
+        aria-hidden={!isOpen}
+      />
 
-      <aside className={`foodcraft-sidebar ${isOpen ? 'open' : ''} ${docked ? 'docked-desktop' : ''}`} id="foodcraft-left-sidebar">
+      <aside className={`foodcraft-sidebar ${isOpen ? 'open' : ''}`} id="foodcraft-left-sidebar">
         {/* Top Logo & Branding */}
         <div className="sidebar-header">
-          <div 
-            className="sidebar-brand-wrapper" 
-            onClick={() => { navigate('/'); if (onClose && window.innerWidth < 1024) onClose(); }}
+          <div
+            className="sidebar-brand-wrapper"
+            onClick={() => {
+              navigate('/');
+              if (onClose) onClose();
+            }}
             title="Go to Home"
           >
             <div className="sidebar-logo-icon">
@@ -124,6 +126,16 @@ export default function Sidebar({ isOpen: propIsOpen, onClose: propOnClose, dock
               <span className="brand-craft">Craft</span>
             </div>
           </div>
+
+          <button
+            type="button"
+            className="sidebar-close-x-btn"
+            onClick={onClose}
+            aria-label="Close Sidebar"
+            title="Close Sidebar"
+          >
+            <X size={18} />
+          </button>
         </div>
 
         {/* Navigation Menu List */}

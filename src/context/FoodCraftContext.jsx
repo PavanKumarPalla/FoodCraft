@@ -121,40 +121,19 @@ export function FoodCraftProvider({ children }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('All');
 
-  // Global sidebar open/close state shared across all pages
-  const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('foodcraft_sidebar_open');
-      if (saved !== null) {
-        return saved === 'true';
-      }
-      return window.innerWidth >= 1024;
-    }
-    return true;
-  });
+  // Global sidebar state: defaults closed so desktop opens smoothly via GPU overlay drawer
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const toggleSidebar = () => {
-    setIsSidebarOpen(prev => {
-      const next = !prev;
-      try {
-        localStorage.setItem('foodcraft_sidebar_open', String(next));
-      } catch (e) {}
-      return next;
-    });
+    setIsSidebarOpen(prev => !prev);
   };
 
   const closeSidebar = () => {
     setIsSidebarOpen(false);
-    try {
-      localStorage.setItem('foodcraft_sidebar_open', 'false');
-    } catch (e) {}
   };
 
   const openSidebar = () => {
     setIsSidebarOpen(true);
-    try {
-      localStorage.setItem('foodcraft_sidebar_open', 'true');
-    } catch (e) {}
   };
 
   // Auth & MongoDB User State
