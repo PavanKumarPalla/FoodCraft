@@ -3,7 +3,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Camera, Upload, Plus, X, CheckCircle2, 
-  Cpu, ArrowRight, RefreshCw, AlertCircle, Sparkles, SwitchCamera
+  ArrowRight, RefreshCw, AlertCircle, Sparkles, SwitchCamera
 } from 'lucide-react';
 import { useFoodCraft } from '../context/FoodCraftContext';
 import { matchRecipeIngredients } from '../utils/ingredientMatcher';
@@ -24,10 +24,7 @@ export default function ScanIngredients() {
   const [detectedBoxes, setDetectedBoxes] = useState([]);
   const [statusMessage, setStatusMessage] = useState('');
   const [backendError, setBackendError] = useState(null);
-  const [backendOnline, setBackendOnline] = useState(null);
-  const [sampleImage, setSampleImage] = useState(
-    'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1000&q=80'
-  );
+  const [sampleImage, setSampleImage] = useState('/images/produce_basket.jpg');
 
   // Live Camera State & Refs
   const [isCameraActive, setIsCameraActive] = useState(false);
@@ -38,16 +35,23 @@ export default function ScanIngredients() {
   const streamRef = useRef(null);
   const nativeCameraInputRef = useRef(null);
 
-  // Distinct states for Manual Text ingredients vs Photo Detected ingredients
+  // Distinct states for Manual Text ingredients vs Photo Detected ingredients (never auto-seed legacy defaults)
   const [textIngredients, setTextIngredients] = useState(() => {
-    const saved = localStorage.getItem('foodcraft_text_ingredients');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      } catch {}
+    try {
+      const saved = localStorage.getItem('foodcraft_text_ingredients');
+      const parsed = saved ? JSON.parse(saved) : [];
+      if (
+        Array.isArray(parsed) &&
+        parsed.length === 3 &&
+        parsed.map((x) => String(x).toLowerCase()).join('|') === 'tomato|onion|bell pepper'
+      ) {
+        localStorage.removeItem('foodcraft_text_ingredients');
+        return [];
+      }
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
     }
-    return scannedIngredients && scannedIngredients.length > 0 ? scannedIngredients : [];
   });
 
   const [photoIngredients, setPhotoIngredients] = useState([]);
@@ -56,26 +60,6 @@ export default function ScanIngredients() {
   useEffect(() => {
     localStorage.setItem('foodcraft_text_ingredients', JSON.stringify(textIngredients));
   }, [textIngredients]);
-
-  const checkBackendHealth = async () => {
-    try {
-      const res = await fetch('/api/recipes/health');
-      const contentType = res.headers.get('content-type') || '';
-      if (res && res.ok && contentType.includes('application/json')) {
-        setBackendOnline(true);
-        setBackendError(null);
-      } else {
-        setBackendOnline(false);
-      }
-    } catch {
-      setBackendOnline(false);
-    }
-  };
-
-  // Check AI Backend Health on mount
-  useEffect(() => {
-    checkBackendHealth();
-  }, []);
 
   const handleManualAdd = (e) => {
     e.preventDefault();
@@ -1069,31 +1053,13 @@ export default function ScanIngredients() {
   ];
 
   return (
-    <div className="scan-page page-wrapper">
-      {/* Header */}
-      <div className="scan-header animate-fade-in">
-        <div className="scan-badge">
-          <Cpu size={15} />
-          <span>Llama-3.2 Vision & YOLOv8 AI Search</span>
-        </div>
-        <h1 className="scan-title">Smart Ingredient Recognition</h1>
-        <p className="scan-desc">
-          Capture or upload a photo of your groceries to automatically detect food items, or enter what you have manually.
-        </p>
-
-        {/* Backend status indicator */}
-        <div style={{ marginTop: '0.65rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', fontSize: '0.82rem' }}>
-          <span style={{
-            width: 8,
-            height: 8,
-            borderRadius: '50%',
-            backgroundColor: backendOnline ? '#10b981' : '#f59e0b',
-            display: 'inline-block'
-          }}></span>
-          <span style={{ color: 'var(--text-secondary)' }}>
-            AI Engine: {backendOnline ? <strong style={{ color: '#10b981' }}>Connected & Active</strong> : <strong style={{ color: '#f59e0b' }}>Ready</strong>}
-          </span>
-        </div>
+    <div className="scan-page page-wrapper liquid-glass-scan">
+      {/* Static GPU-friendly Liquid Glass Ambient Orbs */}
+      <div className="liquid-glass-ambient" aria-hidden="true">
+        <span className="liquid-orb liquid-orb-1" />
+        <span className="liquid-orb liquid-orb-2" />
+        <span className="liquid-orb liquid-orb-3" />
+        <span className="liquid-orb liquid-orb-4" />
       </div>
 
       {/* Tabs */}

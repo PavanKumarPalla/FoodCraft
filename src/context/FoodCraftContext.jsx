@@ -101,8 +101,21 @@ export function FoodCraftProvider({ children }) {
   });
 
   const [scannedIngredients, setScannedIngredients] = useState(() => {
-    const saved = localStorage.getItem('foodcraft_scanned_ingredients');
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem('foodcraft_scanned_ingredients');
+      const parsed = saved ? JSON.parse(saved) : [];
+      if (
+        Array.isArray(parsed) &&
+        parsed.length === 3 &&
+        parsed.map((x) => String(x).toLowerCase()).join('|') === 'tomato|onion|bell pepper'
+      ) {
+        localStorage.removeItem('foodcraft_scanned_ingredients');
+        return [];
+      }
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
   });
 
   const [searchQuery, setSearchQuery] = useState('');
