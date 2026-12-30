@@ -140,7 +140,15 @@ export default function Profile() {
   };
 
   return (
-    <div className="referral-page-layout profile-page-container">
+    <div className="referral-page-layout profile-page-container liquid-glass-profile">
+      {/* Static GPU-friendly Liquid Glass Ambient Orbs */}
+      <div className="liquid-glass-ambient" aria-hidden="true">
+        <span className="liquid-orb liquid-orb-1" />
+        <span className="liquid-orb liquid-orb-2" />
+        <span className="liquid-orb liquid-orb-3" />
+        <span className="liquid-orb liquid-orb-4" />
+      </div>
+
       {/* Hidden file input for Avatar Upload */}
       <input
         type="file"

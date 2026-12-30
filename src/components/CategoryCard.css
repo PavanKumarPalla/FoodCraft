@@ -2,12 +2,12 @@
 
 .category-card {
   position: relative;
-  border-radius: 20px;
+  border-radius: 22px;
   overflow: hidden;
   height: 180px;
   cursor: pointer;
-  border: 1px solid #e2ebd8;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.86);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9);
   transition: all 0.25s ease;
 }
 
@@ -73,11 +73,13 @@
   line-height: 1.2;
 }
 
+.category-subtitle,
 .category-desc {
-  font-size: 0.82rem;
-  color: #e2e8f0;
-  margin: 0 0 0.5rem;
+  font-size: 0.84rem;
+  color: rgba(241, 245, 249, 0.94);
+  margin: 0 0 0.55rem;
   line-height: 1.35;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 .category-footer {
@@ -86,18 +88,32 @@
   justify-content: space-between;
 }
 
+.category-count,
 .category-recipes-count {
   font-size: 0.78rem;
   font-weight: 700;
   color: #86efac;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
+.category-arrow-circle,
 .category-arrow-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   color: #ffffff;
-  transition: transform 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
+.category-card:hover .category-arrow-circle,
 .category-card:hover .category-arrow-icon {
   transform: translateX(4px);
-  color: #86efac;
+  background: #16a34a;
+  color: #ffffff;
 }

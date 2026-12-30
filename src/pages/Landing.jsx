@@ -115,7 +115,15 @@ export default function Landing() {
   };
 
   return (
-    <div className={`home-layout-wrapper ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
+    <div className={`home-layout-wrapper liquid-glass-home ${isSidebarOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
+      {/* Static GPU-friendly Liquid Glass Ambient Orbs */}
+      <div className="liquid-glass-ambient" aria-hidden="true">
+        <span className="liquid-orb liquid-orb-1" />
+        <span className="liquid-orb liquid-orb-2" />
+        <span className="liquid-orb liquid-orb-3" />
+        <span className="liquid-orb liquid-orb-4" />
+      </div>
+
       {/* ── Main Home Column (Content + Footer) ── */}
       <div className="home-main-column">
         {/* ── Main Home Body Content ── */}
