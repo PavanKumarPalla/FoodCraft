@@ -173,7 +173,7 @@ export default function Favorites() {
               <p className="empty-desc">
                 {searchQuery
                   ? 'Try searching for a different keyword or check your spelling.'
-                  : 'Start exploring our 2.2M+ RecipeNLG collection and tap the heart icon on any recipe to save it here!'}
+                  : 'Start exploring our recipe collection and tap the heart icon on any recipe to save it here!'}
               </p>
               {!searchQuery && (
                 <button
@@ -181,7 +181,7 @@ export default function Favorites() {
                   onClick={() => navigate('/explore')}
                 >
                   <Sparkles size={18} />
-                  <span>Explore 2.2M+ Recipes</span>
+                  <span>Explore Recipes</span>
                 </button>
               )}
             </div>

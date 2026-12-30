@@ -59,7 +59,7 @@ export default function Navbar() {
                 <span className="brand-food">Food</span>
                 <span className="brand-craft">Craft</span>
               </span>
-              <span className="brand-badge">2.2M+ Recipes</span>
+              <span className="brand-badge">Smart Kitchen</span>
             </div>
           </Link>
         </div>
@@ -73,7 +73,6 @@ export default function Navbar() {
           <NavLink to="/scan" className={({ isActive }) => `nav-link nav-link-highlight ${isActive ? 'active' : ''}`}>
             <Camera size={15} />
             <span>Scan Fridge</span>
-            <span className="pill-pulse">YOLOv8</span>
           </NavLink>
           <NavLink to="/diet-plan" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             <Calendar size={15} />
@@ -91,7 +90,7 @@ export default function Navbar() {
           <input
             id="nav-search-input"
             type="text"
-            placeholder="Search 2.2M+ recipes, ingredients, tags..."
+            placeholder="Search recipes, ingredients, tags..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />

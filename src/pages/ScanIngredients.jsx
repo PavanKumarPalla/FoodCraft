@@ -181,11 +181,11 @@ export default function ScanIngredients() {
     }
   };
 
-  // Real Deep Learning AI inference call (Llama-3.2-11B-Vision + YOLOv8 + Client-Side TensorFlow.js)
+  // Photo ingredient scanning call
   const runYoloDetection = async (base64Image) => {
     setIsScanning(true);
     setBackendError(null);
-    setStatusMessage('Analyzing photo with Vision Engine (first request may take up to 60s while server wakes up)...');
+    setStatusMessage('Analyzing photo to detect food items...');
 
     try {
       // 1. Check if backend (FastAPI / Express AI proxy) is available
@@ -249,7 +249,7 @@ export default function ScanIngredients() {
         backendData?.is_food === false ||
         String(backendData?.model || '').toLowerCase().includes('llama');
       if (!usedLlamaOnBackend) {
-        setStatusMessage('Analyzing photo with FoodCraft Llama-3.2-11B-Vision on Hugging Face...');
+        setStatusMessage('Scanning photo for food ingredients...');
         const directHfData = await detectWithHfSpaceDirect(base64Image);
         if (directHfData && directHfData.success) {
           backendData = directHfData;
@@ -277,7 +277,7 @@ export default function ScanIngredients() {
         );
         setDetectedBoxes(validBoxes);
         setPhotoIngredients(backendData.unique_ingredients);
-        setStatusMessage(`Recognized ${backendData.count} food item${backendData.count > 1 ? 's' : ''} with ${backendData.model || 'Vision Engine'}`);
+        setStatusMessage(`Recognized ${backendData.count} food item${backendData.count > 1 ? 's' : ''} in your photo`);
         return;
       }
 
@@ -299,7 +299,7 @@ export default function ScanIngredients() {
 
       // 2. Real Client-Side Object Detection + Computer Vision Feature Fusion
       if (window.cocoSsd) {
-        setStatusMessage('Running neural network object detection...');
+        setStatusMessage('Scanning image regions for ingredients...');
 
         const img = new Image();
         img.crossOrigin = 'anonymous';
@@ -320,7 +320,7 @@ export default function ScanIngredients() {
           setCachedModel(net);
         }
 
-        setStatusMessage('Analyzing detected regions with deep neural feature fusion...');
+        setStatusMessage('Matching detected items to ingredients...');
 
         // Run COCO-SSD with higher max detections but stricter confidence
         const predictions = await net.detect(img, 20, 0.25);
@@ -844,7 +844,7 @@ export default function ScanIngredients() {
           setDetectedBoxes(finalBoxes);
           const uniqueItems = Array.from(new Set(finalBoxes.map(b => b.ingredient)));
           setPhotoIngredients(uniqueItems);
-          setStatusMessage(`Recognized ${uniqueItems.length} ingredients (${finalBoxes.length} items) with YOLOv8 Vision & Feature Fusion`);
+          setStatusMessage(`Recognized ${uniqueItems.length} ingredients (${finalBoxes.length} items) in your photo`);
         } else if (nonFoodClasses.length > 0) {
           setDetectedBoxes([]);
           setPhotoIngredients([]);
@@ -1378,7 +1378,7 @@ export default function ScanIngredients() {
                   </span>
                   <div className="vision-switch-text">
                     <strong>Have a fridge or dish photo instead?</strong>
-                    <span>Detect items automatically with YOLOv8 &amp; Llama-3.2 Vision</span>
+                    <span>Scan items automatically from your grocery or dish photo</span>
                   </div>
                 </div>
                 <ArrowRight size={17} />
@@ -1519,7 +1519,7 @@ export default function ScanIngredients() {
               <div className="matched-empty-glass">
                 <div className="matched-empty-head">
                   <Sparkles size={16} className="text-primary" />
-                  <span>Live SBERT + FAISS Recipe Match</span>
+                  <span>Live Ingredient Match</span>
                 </div>
                 <p>
                   Add any ingredient or scan a photo to preview matching dishes with exact <strong>You Have</strong> vs. <strong>Missing</strong> items instantly.
@@ -1552,21 +1552,21 @@ export default function ScanIngredients() {
           <span className="pipeline-step-num">01</span>
           <div>
             <strong>Enter or Snap Fridge</strong>
-            <p>Type pantry items or use live Vision camera &amp; upload</p>
+            <p>Type pantry items or use live camera &amp; photo upload</p>
           </div>
         </div>
         <div className="pipeline-glass-pill">
           <span className="pipeline-step-num">02</span>
           <div>
-            <strong>YOLOv8 + Llama-3.2 Vision</strong>
-            <p>Extracts bounding boxes &amp; verified food ingredients</p>
+            <strong>Smart Photo Scan</strong>
+            <p>Identifies food items &amp; highlights ingredients in your photo</p>
           </div>
         </div>
         <div className="pipeline-glass-pill">
           <span className="pipeline-step-num">03</span>
           <div>
-            <strong>2.2M+ RecipeNLG Match</strong>
-            <p>Ranks dishes via Sentence-BERT + FAISS vector similarity</p>
+            <strong>Instant Recipe Match</strong>
+            <p>Ranks dishes by the ingredients you already have</p>
           </div>
         </div>
       </div>

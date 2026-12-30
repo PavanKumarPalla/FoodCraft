@@ -853,14 +853,14 @@ export default function MealPlanner() {
                 </div>
               </div>
 
-              {/* Dataset Match Badge */}
+              {/* Culinary Guide Pill */}
               <div className="dataset-status-callout">
                 <div className="status-callout-icon">
                   <Database size={16} />
                 </div>
                 <div className="status-callout-text">
-                  <strong>Hugging Face Dataset Status:</strong>
-                  <span> {activePreparationRecipe.datasetStatus || "Verified in Food Craft Recipe Intelligence System"}</span>
+                  <strong>Preparation Guide:</strong>
+                  <span> Authentic culinary recipe with calculated nutrition &amp; step-by-step instructions</span>
                 </div>
               </div>
 

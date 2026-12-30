@@ -65,7 +65,7 @@ export default function RecipeResults() {
                 id: `ai-${r.rank || idx}`,
                 title: r.title,
                 image: '',
-                description: r.directions ? r.directions.slice(0, 2).join(' ') : 'Curated recipe retrieved via Sentence-BERT vector matching.',
+                description: r.directions ? r.directions.slice(0, 2).join(' ') : 'Curated recipe matched with your available ingredients.',
                 ingredients: (r.ingredients || []).map(ing => ({ name: ing, amount: '' })),
                 instructions: r.directions || [],
                 matchScore: Math.min(99, Math.max(70, Math.round(((r.similarity_score || 0.8) + 0.15) * 100))),
@@ -75,11 +75,11 @@ export default function RecipeResults() {
                 carbs: '40g',
                 fat: '14g',
                 dietType: 'veg',
-                cuisine: 'RecipeNLG',
+                cuisine: 'Curated',
                 mealType: 'Dinner',
                 rating: 4.8,
                 reviewsCount: 95,
-                healthTags: ['Smart Match', 'Vector Search'],
+                healthTags: ['Smart Match', 'Quick Pick'],
               }));
               setAiRecipes(mapped);
             }
@@ -186,7 +186,7 @@ export default function RecipeResults() {
         <div className="results-title-group">
           <h1 className="results-main-title">Recipe Recommendations</h1>
           <p className="results-subtitle">
-            Matched via <strong>Sentence-BERT</strong> vector ranking across 2.2M+ RecipeNLG recipes
+            Sorted and ranked based on the ingredients available in your kitchen
           </p>
         </div>
 
@@ -232,7 +232,7 @@ export default function RecipeResults() {
             onChange={(e) => setSortBy(e.target.value)}
             className="sort-select"
           >
-            <option value="match">Highest Match % (SBERT)</option>
+            <option value="match">Highest Ingredient Match %</option>
             <option value="time">Fastest Cook Time</option>
             <option value="rating">Highest Rated</option>
             <option value="calories">Lowest Calories</option>
@@ -262,7 +262,7 @@ export default function RecipeResults() {
         {isAiLoading ? (
           <span className="scanned-info-pill" style={{ color: 'var(--primary-light)' }}>
             <Sparkles size={13} className="spin-icon" />
-            <span>Matching 2.2M recipes via Sentence-BERT...</span>
+            <span>Finding matching recipes...</span>
           </span>
         ) : scannedIngredients.length > 0 && (
           <span className="scanned-info-pill">

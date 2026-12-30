@@ -61,7 +61,7 @@ export default function Landing() {
               id: `hf-${r.rank || i}`,
               title: r.title,
               image: '/images/biryani_hero.jpg',
-              description: r.directions ? r.directions.slice(0, 2).join(' ') : 'Curated recipe retrieved from Hugging Face RecipeNLG dataset.',
+              description: r.directions ? r.directions.slice(0, 2).join(' ') : 'Curated recipe matched for your kitchen ingredients.',
               ingredients: (r.ingredients || []).map(ing => ({ name: ing, amount: '' })),
               instructions: r.directions || [],
               matchScore: Math.min(99, Math.max(75, Math.round(((r.similarity_score || 0.8) + 0.15) * 100))),
@@ -69,8 +69,8 @@ export default function Landing() {
               calories: 410,
               protein: '24g',
               dietType: 'veg',
-              cuisine: 'RecipeNLG',
-              healthTags: ['Hugging Face', 'Smart Match']
+              cuisine: 'Curated',
+              healthTags: ['Chef Curated', 'Smart Match']
             }));
           }
         }
@@ -139,7 +139,7 @@ export default function Landing() {
               </h1>
 
               <p className="hero-description">
-                Discover delicious recipes tailored to your ingredients and dietary needs! Powered by YOLOv8 vision and 2.2M+ verified recipes from Hugging Face & RecipeNLG.
+                Discover delicious recipes tailored to your available ingredients, daily schedule, and personal health goals!
               </p>
 
               <div className="hero-assistant-badge">
@@ -147,7 +147,7 @@ export default function Landing() {
                 <span>Your Personal Recipe Assistant 💚</span>
               </div>
 
-              {/* ── Hugging Face Dataset Search Bar ── */}
+              {/* ── Recipe Search Bar ── */}
               <div className="hero-search-wrapper">
                 <form 
                   className="hero-search-bar" 
@@ -157,7 +157,7 @@ export default function Landing() {
                   <input
                     type="text"
                     className="hero-search-input"
-                    placeholder="Search 2.2M+ recipes (e.g. Biryani, Paneer, Chicken, Smoothie)..."
+                    placeholder="Search recipes (e.g. Biryani, Paneer, Chicken, Smoothie)..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     id="home-dataset-search-input"
@@ -219,17 +219,17 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* ── 2. Live Hugging Face Dataset Search Results (If Searched) ── */}
+        {/* ── 2. Live Search Results (If Searched) ── */}
         {searchExecuted && (
           <section className="search-results-section animate-fade-in" id="hf-search-results-section">
             <div className="search-results-header">
               <div className="results-title-group">
-                <span className="badge badge-gym">Hugging Face Dataset</span>
+                <span className="badge badge-gym">Recipe Results</span>
                 <h2>
                   Recipes matching <span className="query-highlight">"{searchedKeyword}"</span>
                 </h2>
                 <p className="results-subtitle">
-                  {searchResults.length} recipe{searchResults.length !== 1 ? 's' : ''} retrieved from RecipeNLG knowledge base
+                  {searchResults.length} recipe{searchResults.length !== 1 ? 's' : ''} matched for your kitchen
                 </p>
               </div>
               <button 
@@ -334,7 +334,7 @@ export default function Landing() {
                 <strong>FoodCraft</strong> is an intelligent culinary platform designed to transform raw pantry items into gourmet meals while eliminating food waste.
               </p>
               <p>
-                Powered by a dual-engine vision system (YOLOv8 + CLIP) and vector search over 2.2M+ verified recipes from Hugging Face & RecipeNLG, FoodCraft provides chef-level culinary guidance directly on your device.
+                With instant pantry scanning, nutrition-calculated diet plans, and a curated recipe collection, FoodCraft gives you practical culinary guidance directly on your device.
               </p>
             </div>
           </div>
@@ -379,7 +379,7 @@ export default function Landing() {
               <p>We'd love to hear your feedback, feature ideas, and recipe requests!</p>
               <div className="contact-info-box">
                 <p><strong>Support Email:</strong> foodcraft975@gmail.com</p>
-                <p><strong>Platform:</strong> Food Craft 2.2M+ Edition</p>
+                <p><strong>Platform:</strong> Food Craft Culinary Edition</p>
                 <p><strong>Hours:</strong> Mon - Sat, 9:00 AM - 8:00 PM IST</p>
               </div>
             </div>

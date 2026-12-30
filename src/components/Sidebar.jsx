@@ -219,17 +219,17 @@ export default function Sidebar({ isOpen: propIsOpen, onClose: propOnClose, dock
             <div className="modal-body">
               <div className="setting-row">
                 <div>
-                  <h4>YOLOv8 Vision Scanner</h4>
-                  <p>Client + Python Dual-Engine Object Detection</p>
+                  <h4>Fridge Photo Scanner</h4>
+                  <p>Instant pantry &amp; ingredient detection from photos</p>
                 </div>
                 <span className="status-badge-active">Active</span>
               </div>
               <div className="setting-row">
                 <div>
-                  <h4>Recipe Search Engine</h4>
-                  <p>Sentence-BERT + Hugging Face RecipeNLG</p>
+                  <h4>Recipe Library</h4>
+                  <p>Curated regional, healthy &amp; daily home-style dishes</p>
                 </div>
-                <span className="status-badge-active">2.2M+ Indexed</span>
+                <span className="status-badge-active">Active</span>
               </div>
               <div className="setting-row">
                 <div>
@@ -254,7 +254,7 @@ export default function Sidebar({ isOpen: propIsOpen, onClose: propOnClose, dock
             <div className="modal-body">
               <div className="faq-item">
                 <h4>📸 How does Photo Ingredient Detection work?</h4>
-                <p>Upload a photo of your open fridge, cutting board, or grocery basket. Our fine-tuned YOLOv8 neural network instantly detects food items and matches recipes.</p>
+                <p>Upload a photo of your open fridge, cutting board, or grocery basket. FoodCraft identifies your food items and suggests matching recipes right away.</p>
               </div>
               <div className="faq-item">
                 <h4>🥗 How does Diet Plan Recommendation work?</h4>
