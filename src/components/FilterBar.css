@@ -14,24 +14,25 @@
 
 .filter-scroll-track {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.55rem;
-  width: max-content;
+  width: 100%;
   padding: 2px 4px;
 }
 
 .filter-pill {
   white-space: nowrap;
-  padding: 0.5rem 1.15rem;
-  font-size: 0.88rem;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.86rem;
   font-weight: 600;
   border-radius: 30px;
-  background: #ffffff;
-  color: #475569;
-  border: 1.5px solid #e2ebd8;
+  background: rgba(255, 255, 255, 0.72);
+  color: #334155;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
 .filter-pill:hover {

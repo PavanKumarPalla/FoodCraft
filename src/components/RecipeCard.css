@@ -1,11 +1,16 @@
 /* src/components/RecipeCard.css — Clean Light Botanical Aesthetic */
 
 .botanical-recipe-card {
-  background: #ffffff;
-  border: 1px solid #e2ebd8;
-  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.56) 52%,
+    rgba(240, 253, 249, 0.68) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 22px;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.06), inset 0 2px 2px rgba(255, 255, 255, 0.96);
   display: flex;
   flex-direction: column;
   cursor: pointer;

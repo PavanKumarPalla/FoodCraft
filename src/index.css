@@ -184,7 +184,7 @@ input, textarea, select {
 }
 
 .docked-layout {
-  background-color: #fafdf7 !important;
+  background: linear-gradient(135deg, #c6f3dc 0%, #d4f5f3 34%, #c6e4ff 68%, #dcf6c9 100%) !important;
 }
 
 .docked-main {
@@ -212,20 +212,34 @@ input, textarea, select {
   }
 }
 
-/* Glassmorphism Card Style */
+/* Liquid Crystal Glass Shared Panel */
 .glass-panel {
-  background: #ffffff;
-  border: 1px solid var(--border-glass);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.46) 52%,
+    rgba(240, 253, 249, 0.58) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    0 14px 34px rgba(15, 23, 42, 0.06),
+    inset 0 2px 2px rgba(255, 255, 255, 0.96);
 }
 
 .glass-panel-interactive {
-  background: #ffffff;
-  border: 1px solid var(--border-glass);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.74) 0%,
+    rgba(255, 255, 255, 0.5) 52%,
+    rgba(240, 253, 249, 0.62) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  transition: all var(--transition-smooth);
+  box-shadow:
+    0 14px 34px rgba(15, 23, 42, 0.06),
+    inset 0 2px 2px rgba(255, 255, 255, 0.96);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .glass-panel-interactive:hover {

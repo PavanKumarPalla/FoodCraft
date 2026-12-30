@@ -277,8 +277,8 @@
 .referral-page-layout {
   display: flex;
   min-height: 100vh;
-  background-color: #fafdf7;
-  color: #1e293b;
+  background: transparent;
+  color: #0f172a;
   width: 100%;
   position: relative;
 }
