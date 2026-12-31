@@ -278,19 +278,25 @@
 /* Responsiveness */
 @media (max-width: 1024px) {
   .activity-layout-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .activity-timeline-card {
-    padding: 1.5rem 1.25rem;
+    padding: 1.35rem 1.15rem;
   }
 }
 
 @media (max-width: 640px) {
   .activity-hero-banner {
-    padding: 1.25rem;
+    padding: 1.15rem;
+    border-radius: 22px;
+    margin-bottom: 1.25rem;
   }
   .activity-hero-title {
-    font-size: 1.4rem;
+    font-size: 1.38rem;
+  }
+  .activity-timeline-card {
+    padding: 1.1rem 0.95rem;
+    border-radius: 22px;
   }
   .timeline-thumbnail {
     width: 50px;

@@ -72,7 +72,7 @@
 
 @media (max-width: 640px) {
   .diet-page-container .referral-main-content {
-    padding: 1rem 1rem 5.5rem;
+    padding: 0.9rem 0.75rem 5.75rem;
   }
 }
 
@@ -1482,7 +1482,7 @@
 
 @media (max-width: 900px) {
   .diet-cards-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .diet-goals-card {
     grid-column: span 1;
@@ -1491,6 +1491,8 @@
   .meal-planner-callout-banner {
     flex-direction: column;
     align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem;
   }
   .diet-hero-actions,
   .btn-callout-action {
@@ -1500,9 +1502,34 @@
 }
 
 @media (max-width: 600px) {
+  .diet-hero-banner {
+    border-radius: 22px;
+    padding: 1.15rem;
+    margin-bottom: 1.15rem;
+  }
+  .diet-hero-title {
+    font-size: 1.38rem;
+  }
+  .diet-hero-salad-wrap {
+    display: none;
+  }
+  .btn-create-plan {
+    width: 100%;
+    justify-content: center;
+  }
+  .diet-card {
+    border-radius: 22px;
+    padding: 1.15rem;
+    min-width: 0;
+  }
   .diet-plans-grid,
   .diet-recipes-grid,
   .prep-ing-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .prep-nutrition-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
   }
 }

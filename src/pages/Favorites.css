@@ -159,7 +159,7 @@
 .fav-search-input-wrapper {
   position: relative;
   flex: 1;
-  min-width: 280px;
+  min-width: 0;
 }
 
 .search-field-icon {
@@ -447,31 +447,40 @@
 /* Responsiveness */
 @media (max-width: 1280px) {
   .fav-recipes-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 1024px) {
   .referral-main-content {
-    padding: 1.25rem 1.5rem 2.5rem;
+    padding: 1.25rem 1.25rem 5.5rem;
   }
   .fav-recipes-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 640px) {
   .referral-main-content {
-    padding: 1rem 1rem 2rem;
+    padding: 0.9rem 0.75rem 5.75rem;
   }
   .fav-recipes-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .fav-hero-banner {
-    padding: 1.25rem;
+    padding: 1.15rem;
+    border-radius: 22px;
   }
   .fav-hero-title {
-    font-size: 1.4rem;
+    font-size: 1.38rem;
+  }
+  .fav-search-input-wrapper {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .fav-sort-wrapper {
+    width: 100%;
+    justify-content: space-between;
   }
   .fav-decor-doodle {
     display: none;

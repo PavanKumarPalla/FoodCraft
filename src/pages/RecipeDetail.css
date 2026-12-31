@@ -692,32 +692,47 @@
 /* Responsiveness */
 @media (max-width: 1024px) {
   .detail-metrics-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .missing-items-grid,
   .have-items-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .macros-horizontal-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .recipe-detail-page {
+    padding-bottom: 5.75rem;
+  }
+  .detail-bottom-actions {
+    position: static;
+    border-radius: 22px;
+    border: 1.5px solid rgba(255, 255, 255, 0.92);
+    padding: 1rem 1.25rem;
+    margin-top: 0.5rem;
   }
 }
 
 @media (max-width: 640px) {
   .detail-header-card {
-    padding: 1.5rem;
+    padding: 1.2rem;
+    border-radius: 22px;
   }
   .detail-title {
-    font-size: 1.65rem;
+    font-size: 1.48rem;
   }
   .missing-ingredients-highlight-box,
   .preparation-steps-section {
-    padding: 1.25rem;
+    padding: 1.15rem;
+    border-radius: 22px;
   }
   .missing-items-grid,
   .have-items-grid,
   .macros-horizontal-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .detail-bottom-actions {
     flex-direction: column;

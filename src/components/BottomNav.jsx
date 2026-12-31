@@ -1,7 +1,7 @@
 // src/components/BottomNav.jsx
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Home, Compass, Camera, Calendar, User, LogIn } from 'lucide-react';
+import { Home, HeartPulse, Camera, Calendar, User, LogIn } from 'lucide-react';
 import { useFoodCraft } from '../context/FoodCraftContext';
 import './BottomNav.css';
 
@@ -20,21 +20,21 @@ export default function BottomNav() {
           id="mobile-tab-home"
         >
           <div className="tab-icon-wrapper">
-            <Home size={22} />
+            <Home size={20} />
           </div>
           <span className="tab-label">Home</span>
         </NavLink>
 
-        {/* Explore */}
+        {/* Diet Plan */}
         <NavLink 
-          to="/explore" 
+          to="/diet-plan" 
           className={({ isActive }) => `bottom-tab ${isActive ? 'active' : ''}`}
-          id="mobile-tab-explore"
+          id="mobile-tab-diet"
         >
           <div className="tab-icon-wrapper">
-            <Compass size={22} />
+            <HeartPulse size={20} />
           </div>
-          <span className="tab-label">Explore</span>
+          <span className="tab-label">Diet Plan</span>
         </NavLink>
 
         {/* Center Prominent Scan Button */}
@@ -44,19 +44,19 @@ export default function BottomNav() {
           id="mobile-tab-scan"
         >
           <div className="center-button-glow">
-            <Camera size={24} />
+            <Camera size={23} />
           </div>
           <span className="tab-label-center">Scan</span>
         </NavLink>
 
-        {/* Meal Plan */}
+        {/* Meal Planner */}
         <NavLink 
-          to="/meal-plan" 
+          to="/meal-planner" 
           className={({ isActive }) => `bottom-tab ${isActive ? 'active' : ''}`}
           id="mobile-tab-plan"
         >
           <div className="tab-icon-wrapper">
-            <Calendar size={22} />
+            <Calendar size={20} />
           </div>
           <span className="tab-label">Planner</span>
         </NavLink>
